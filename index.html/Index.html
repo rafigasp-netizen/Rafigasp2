@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0f1a">
+<title>RAFIGASP 2 - NOVO APP</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
+body{background:#0a0f1a;color:#fff;min-height:100vh}
+.top-tabs{display:flex;gap:6px;padding:8px}
+.tab{flex:1;background:#3a4a5a;color:#ccc;text-align:center;padding:10px 2px;border-radius:6px;font-size:12px;font-weight:900}
+.tab.ativo{background:#2e7d32;color:#fff}
+.info{padding:4px 12px;font-size:13px;line-height:1.5}
+.ult{display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px}
+.ult span{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;border:1px solid #555}
+.ult span.red{background:#b50000}.ult span.black{background:#222}.ult span.green{background:#00a000}
+.ult span.novo{border:3px solid #00E5FF;box-shadow:0 0 10px #00E5FF}
+.jogar{margin:8px 12px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:12px;text-align:center}
+.jogar b{font-size:26px;color:#00E5FF}
+.jogar small{display:block;color:#aaa;font-size:12px;margin-top:4px}
+.dz{margin:8px 12px;border:1px solid #333;border-radius:8px;overflow:hidden}
+.dz-top{display:grid;grid-template-columns:1fr 1fr 1fr;background:#222;text-align:center;font-weight:900;font-size:13px;padding:8px 0}
+.dz-row{display:grid;grid-template-columns:repeat(12,1fr) 36px}
+.dz-cell{padding:12px 0;text-align:center;font-weight:900;font-size:15px;cursor:pointer;border:1px solid rgba(255,255,255,0.15)}
+.dz-cell.red{background:#b50000}.dz-cell.black{background:#222}.dz-cell.green{background:#00a000}
+.dz-cell.c{background:#111;color:#fff;font-size:12px}
+.dz-cell.piscar-verde{outline:3px solid #00FF00;box-shadow:0 0 14px #00FF00;animation:piscar 0.8s infinite}
+.dz-cell.piscar-amarelo{outline:3px solid #FFFF00;box-shadow:0 0 14px #FFFF00;animation:piscar 0.8s infinite}
+.dz-cell.piscar-vermelho{outline:3px solid #FF0000;box-shadow:0 0 14px #FF0000;animation:piscar 0.8s infinite}
+@keyframes piscar{0%,100%{opacity:1}50%{opacity:0.4}}
+.mesa{margin:8px 12px;background:#111;border:1px solid #444;border-radius:10px;padding:10px}
+.grid-mesa{display:grid;grid-template-columns:repeat(3,1fr) 52px;gap:4px}
+.cell-mesa{border:1px solid #222;padding:12px 0;text-align:center;font-weight:900;font-size:18px;cursor:pointer;border-radius:6px}
+.cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
+.cell-mesa.piscar-verde{outline:3px solid #00FF00;animation:piscar 0.8s infinite}
+.cell-mesa.piscar-amarelo{outline:3px solid #FFFF00;animation:piscar 0.8s infinite}
+.cell-mesa.piscar-vermelho{outline:3px solid #FF0000;animation:piscar 0.8s infinite}
+.hist{margin:8px 12px;background:#1a1d24;border-radius:12px;padding:10px}
+.linha9{background:#111;border:2px solid #333;border-radius:10px;padding:10px;margin-bottom:8px}
+.linha9.atual{border:3px solid #00E5FF}
+.linha9-pares{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bola9{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative}
+.bola9.red{background:#C62828}.bola9.black{background:#2b2e35}.bola9.green{background:#2E7D32}
+.bola9.novo{border:3px solid #00E5FF;box-shadow:0 0 10px #00E5FF}
+.bola-gatilho{width:38px;height:38px;border-radius:8px;border:3px solid #D4AF37;background:#111;display:flex;align-items:center;justify-content:center;font-weight:900;color:#D4AF37}
+.marca9{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
+.marca9.c{background:#00FF00;color:#000}.marca9.x{background:#FF0000;color:#fff}
+.par-num{display:flex;gap:2px;background:#222;border:1px solid #555;border-radius:20px;padding:2px}
+.btns{display:flex;gap:8px;padding:0 12px 12px}
+button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:900;cursor:pointer}
+.btn-limpar{background:#2a0000;color:#ff8888;border:1px solid #ff4444}
+.btn-voltar{background:#D4AF37;color:#000}
+</style>
+</head>
+<body>
+<div class="top-tabs"><div class="tab">WIN44</div><div class="tab">APOSTEIBET</div><div class="tab ativo">DINASTIA PG</div><div class="tab">DINASTIA PP</div></div>
+<div class="info"><b>RAFIGASP 2 - NOVO APP - BASE 22</b><br><b>ULT:</b></div>
+<div class="ult" id="ultTop"></div>
+<div class="jogar" id="jogarBox"></div>
+<div class="dz"><div class="dz-top"><div>DZ1</div><div>DZ2</div><div>DZ3</div></div><div id="dzGrid"></div></div>
+<div class="mesa"><div style="text-align:center;font-weight:900;color:#D4AF37;padding:4px">RAFIGASP 2 - CLICA NO NUMERO QUE SAIU</div><div class="grid-mesa" id="gridMesa"></div></div>
+<div class="hist"><b>Historico - (GATILHO) + 3 trios</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: (2) [2 5 8] [3 6 9] - trio novo na frente, numero novo na frente - ultimo foi 3 fica [3 2] - completa 9 trava e pausa, saiu 30 vira (30) COL 1/3</div><div id="histLinhas"></div></div>
+<div class="btns"><button class="btn-voltar" onclick="removerUltimo()">REMOVER ULTIMO</button><button class="btn-limpar" onclick="limparTudo()">LIMPAR</button></div>
+<script>
+const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const MAPA_AZUL={0:[1,3],2:[1,2],4:[2,3],6:[2,3],8:[1,2],10:[2,3],12:[1,2],14:[1,2],16:[1,2],18:[1,2],20:[1,3],22:[1,3],24:[2,3],26:[2,3],28:[2,3],30:[1,3],32:[1,2],34:[2,3],36:[1,3]};
+const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
+const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
+const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
+function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
+function colunaDe(n){if(n===0)return 0;if(COL2.includes(n))return 2;if(COL1.includes(n))return 1;if(COL3.includes(n))return 3;return 0;}
+function ehPar(n){return n!==0&&n%2===0;}
+let histClique=JSON.parse(localStorage.getItem('hist_rafigasp2')||'[]');
+let apostaAzul=JSON.parse(localStorage.getItem('apostaAzul2')||'[]');
+let resultadosAzul=JSON.parse(localStorage.getItem('resultadosAzul2')||'[]');
+let apostaDeCada=JSON.parse(localStorage.getItem('apostaDeCada2')||'[]');
+let apostaPendente=JSON.parse(localStorage.getItem('apostaPendente2')||'[]');
+let pausado=localStorage.getItem('pausado2')==='1';
+let esperandoGatilho=localStorage.getItem('esperando2')==='1';
+let gatilhosPorLinha=JSON.parse(localStorage.getItem('gatilhos2')||'[]');
+let gatilhoAtual=localStorage.getItem('gatilhoAtual2')?parseInt(localStorage.getItem('gatilhoAtual2')):null;
+let apostaDaLinha=JSON.parse(localStorage.getItem('apostaLinha2')||'[]');
+let ultimaAposta=JSON.parse(localStorage.getItem('ultimaAposta2')||'[]');
+let esperarProximoConjunto=localStorage.getItem('esperar2')==='1';
+let fechandoAposZero=localStorage.getItem('fechando2')==='1';
+let numeroTravado=localStorage.getItem('travado2')?parseInt(localStorage.getItem('travado2')):null;
+let undoStack=[];
+function salvar(){
+localStorage.setItem('hist_rafigasp2',JSON.stringify(histClique));
+localStorage.setItem('apostaAzul2',JSON.stringify(apostaAzul));
+localStorage.setItem('resultadosAzul2',JSON.stringify(resultadosAzul));
+localStorage.setItem('apostaDeCada2',JSON.stringify(apostaDeCada));
+localStorage.setItem('apostaPendente2',JSON.stringify(apostaPendente));
+localStorage.setItem('pausado2',pausado?'1':'0');
+localStorage.setItem('esperando2',esperandoGatilho?'1':'0');
+localStorage.setItem('gatilhos2',JSON.stringify(gatilhosPorLinha));
+localStorage.setItem('gatilhoAtual2',gatilhoAtual===null?'':String(gatilhoAtual));
+localStorage.setItem('apostaLinha2',JSON.stringify(apostaDaLinha));
+localStorage.setItem('ultimaAposta2',JSON.stringify(ultimaAposta));
+localStorage.setItem('esperar2',esperarProximoConjunto?'1':'0');
+localStorage.setItem('fechando2',fechandoAposZero?'1':'0');
+localStorage.setItem('travado2',numeroTravado===null?'':String(numeroTravado));
+}
+function getMarcados(){
+let l=[];
+for(let i=0;i<histClique.length;i++){ if((apostaDeCada[i]||'')!=='' && (resultadosAzul[i]==='CERTO'||resultadosAzul[i]==='ERRO')) l.push({n:histClique[i],idx:i,r:resultadosAzul[i]}); }
+return l;
+}
+function trioTemAcerto(){
+let m=getMarcados(); if(m.length===0||m.length%3===0) return false;
+return m.slice(Math.floor(m.length/3)*3).some(x=>x.r==='CERTO');
+}
+function getTentativa(){let m=getMarcados();let p=m.length%3;return p===0?1:p===1?2:3;}
+function classePiscar(){
+if(pausado||esperandoGatilho||trioTemAcerto()||fechandoAposZero||esperarProximoConjunto) return '';
+let t=getTentativa();
+if(apostaPendente.length>0&&apostaAzul.length===0) return 'piscar-verde';
+return t===1?'piscar-verde':t===2?'piscar-amarelo':'piscar-vermelho';
+}
+function ehParaJogar(n){
+if(pausado||esperarProximoConjunto||trioTemAcerto()||fechandoAposZero||esperandoGatilho) return false;
+let c=colunaDe(n); if(c===0) return false;
+return apostaAzul.includes(c)||apostaPendente.includes(c);
+}
+function processar(n){
+let col=colunaDe(n);
+if(pausado){
+ if(ehPar(n)&&MAPA_AZUL[n]){gatilhoAtual=n;gatilhosPorLinha.push(n);numeroTravado=n;apostaPendente=[...MAPA_AZUL[n]];apostaDaLinha=[...MAPA_AZUL[n]];pausado=false;esperandoGatilho=false;}
+ resultadosAzul.push('');apostaDeCada.push('');salvar();return '';
+}
+if((trioTemAcerto()||fechandoAposZero)&&apostaAzul.length===0&&apostaPendente.length===0){
+ if(ultimaAposta.length>0&&col!==0){let r=ultimaAposta.includes(col)?'CERTO':'ERRO';resultadosAzul.push(r);apostaDeCada.push(ultimaAposta.join('/'));if((getMarcados().length+1)%3===0){ultimaAposta=[];esperarProximoConjunto=false;fechandoAposZero=false;}salvar();return r;}
+ if(n===0){resultadosAzul.push('ERRO');apostaDeCada.push(ultimaAposta.join('/'));if((getMarcados().length+1)%3===0){ultimaAposta=[];esperarProximoConjunto=false;fechandoAposZero=false;}salvar();return 'ERRO';}
+ resultadosAzul.push('');apostaDeCada.push('');salvar();return '';
+}
+if(esperandoGatilho&&apostaAzul.length===0&&apostaPendente.length===0){
+ if(ehPar(n)&&MAPA_AZUL[n]){gatilhoAtual=n;gatilhosPorLinha.push(n);numeroTravado=n;apostaPendente=[...MAPA_AZUL[n]];apostaDaLinha=[...MAPA_AZUL[n]];esperandoGatilho=false;}
+ resultadosAzul.push('');apostaDeCada.push('');salvar();return '';
+}
+if(apostaAzul.length>0){
+ let ant=[...apostaAzul];let r=(col!==0&&apostaAzul.includes(col))?'CERTO':'ERRO';resultadosAzul.push(r);apostaDeCada.push(ant.join('/'));
+ if(r==='CERTO'){ultimaAposta=[...ant];apostaAzul=[];apostaPendente=[];numeroTravado=null;let tot=getMarcados().length+1;esperarProximoConjunto=(tot%3!==0);if(!esperarProximoConjunto)ultimaAposta=[];}
+ else{apostaAzul=[...ant];}
+ salvar();return r;
+}
+if(apostaPendente.length>0){
+ if(col!==0&&apostaPendente.includes(col)){resultadosAzul.push('CERTO');apostaDeCada.push(apostaPendente.join('/'));ultimaAposta=[...apostaPendente];apostaPendente=[];numeroTravado=null;let tot=getMarcados().length+1;esperarProximoConjunto=(tot%3!==0);if(!esperarProximoConjunto)ultimaAposta=[];salvar();return 'CERTO';}
+ else{resultadosAzul.push('ERRO');apostaDeCada.push(apostaPendente.join('/'));apostaAzul=[...apostaPendente];apostaPendente=[];salvar();return 'ERRO';}
+}
+if(esperarProximoConjunto&&!fechandoAposZero){resultadosAzul.push('');apostaDeCada.push('');salvar();return '';}
+if(ehPar(n)&&MAPA_AZUL[n]){
+ if(gatilhosPorLinha.length===0||getMarcados().length%9===0){ if(!(getMarcados().length>0&&getMarcados().length%9===0&&gatilhosPorLinha.length>0)){gatilhoAtual=n;gatilhosPorLinha.push(n);} }
+ apostaPendente=[...MAPA_AZUL[n]];apostaDaLinha=[...MAPA_AZUL[n]];numeroTravado=n;resultadosAzul.push('');apostaDeCada.push('');
+} else {resultadosAzul.push('');apostaDeCada.push('');}
+salvar();return '';
+}
+function render(){
+document.getElementById('ultTop').innerHTML=histClique.slice(-15).map((n,i,arr)=>'<span class="'+cor(n)+' '+(i===arr.length-1?'novo':'')+'">'+n+'</span>').join('');
+let jb=document.getElementById('jogarBox');
+if(numeroTravado===null){ jb.innerHTML=pausado?'<span style="color:#FF9800;font-weight:900">PAUSADO - ESPERA PROXIMO NUMERO</span><small>Completa 9, trava e espera. Ex: saiu 30 vira (30) COL 1/3</small>':esperandoGatilho?'<span>ESPERANDO NOVO GATILHO</span>':'<b>DIGITE 1o NUMERO PAR</b><small>Clica no numero que saiu</small>'; }
+else { let cols=MAPA_AZUL[numeroTravado]?MAPA_AZUL[numeroTravado].join('/'):''; jb.innerHTML='<div style="font-size:32px;font-weight:900">('+numeroTravado+')</div><b>JOGAR COL '+cols+'</b><small>'+(pausado?'PAUSADO':trioTemAcerto()?'FECHANDO OS 3 - SEM PISCAR':getTentativa()===1?'1a - VERDE':getTentativa()===2?'2a - AMARELO':'3a - VERMELHO')+'</small>'; }
+let dz=document.getElementById('dzGrid');dz.innerHTML='';
+let linhasDz=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+let labels=['C3','C2','C1'];
+linhasDz.forEach((linha,idx)=>{
+ let row=document.createElement('div');row.className='dz-row';
+ linha.forEach(n=>{let d=document.createElement('div');d.className='dz-cell '+cor(n)+(ehParaJogar(n)?' '+classePiscar():'');d.innerText=n;d.onclick=()=>pick(n);row.appendChild(d);});
+ let c=document.createElement('div');c.className='dz-cell c';c.innerText=labels[idx];row.appendChild(c);dz.appendChild(row);
+});
+let grid=document.getElementById('gridMesa');grid.innerHTML='';
+let linhasMesa=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+let zero=document.createElement('div');zero.className='cell-mesa green';zero.style.gridColumn='1 / span 3';zero.innerText='0';zero.onclick=()=>pick(0);grid.appendChild(zero);
+linhasMesa.forEach(linha=>{linha.forEach(n=>{let d=document.createElement('div');d.className='cell-mesa '+cor(n)+(ehParaJogar(n)?' '+classePiscar():'');d.innerText=n;d.onclick=()=>pick(n);grid.appendChild(d);});});
+let marcados=getMarcados();
+let histDiv=document.getElementById('histLinhas');
+if(marcados.length===0){histDiv.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum numero marcado ainda</div>';return;}
+let linhas9=[];for(let i=0;i<marcados.length;i+=9) linhas9.push(marcados.slice(i,i+9));
+let ordem=[...linhas9].reverse();
+histDiv.innerHTML=ordem.map((linha9,idxLinha)=>{
+ let trios=[];for(let i=0;i<linha9.length;i+=3) trios.push(linha9.slice(i,i+3));
+ trios=[...trios].reverse();
+ let triosHtml=trios.map(trio=>{
+  let mostra=[...trio].reverse();
+  return '<div class="par-num">'+mostra.map(o=>{
+   let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+   let novo=(idxLinha===0&&o.idx===marcados[marcados.length-1].idx);
+   return '<div class="bola9 '+cor(o.n)+' '+(novo?'novo':'')+'">'+o.n+marca+'</div>';
+  }).join('')+'</div>';
+ }).join('');
+ let g=gatilhosPorLinha[linhas9.length-1-idxLinha];
+ let gh=g!==undefined?'<div class="bola-gatilho">('+g+')</div>':'';
+ return '<div class="linha9 '+(idxLinha===0&&linha9.length<9?'atual':'')+'"><div class="linha9-pares">'+gh+triosHtml+'</div></div>';
+}).join('');
+}
+function pick(n){
+ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],pausado,esperandoGatilho,gatilhosPorLinha:[...gatilhosPorLinha],gatilhoAtual,apostaDaLinha:[...apostaDaLinha],ultimaAposta:[...ultimaAposta],esperarProximoConjunto,fechandoAposZero,numeroTravado}));
+ let tinha=(apostaAzul.length>0||apostaPendente.length>0);
+ let antes=apostaAzul.length>0?[...apostaAzul]:(apostaPendente.length>0?[...apostaPendente]:[]);
+ let res=processar(n); histClique.push(n); salvar();
+ if(n===0&&tinha&&!pausado){ultimaAposta=[...antes];apostaAzul=[];apostaPendente=[];numeroTravado=null;let tot=getMarcados().length;if(tot%3!==0){esperarProximoConjunto=true;fechandoAposZero=true;}else{esperarProximoConjunto=false;fechandoAposZero=false;ultimaAposta=[];}salvar();}
+ let ma=getMarcados();
+ if((res==='CERTO'||res==='ERRO')&&ma.length>0&&ma.length%3===0&&ma.length%9!==0){
+  if(apostaAzul.length===0&&apostaPendente.length===0&&!esperandoGatilho&&!pausado){
+   let rest=apostaDaLinha.length>0?[...apostaDaLinha]:[];
+   if(rest.length===0){let ls=apostaDeCada[ma[ma.length-1].idx]||'';if(ls)rest=ls.split('/').map(Number);}
+   if(rest.length>0){apostaAzul=[...rest];apostaPendente=[];esperarProximoConjunto=false;fechandoAposZero=false;ultimaAposta=[];salvar();}
+  }
+ }
+ if((res==='CERTO'||res==='ERRO')&&ma.length>0&&ma.length%9===0){
+  if(apostaAzul.length===0&&apostaPendente.length===0){pausado=true;esperandoGatilho=false;esperarProximoConjunto=false;ultimaAposta=[];fechandoAposZero=false;numeroTravado=null;apostaDaLinha=[];salvar();}
+ }
+ if((esperarProximoConjunto||fechandoAposZero)&&getMarcados().length%3===0&&!pausado&&!esperandoGatilho){esperarProximoConjunto=false;ultimaAposta=[];fechandoAposZero=false;salvar();}
+ render();
+}
+function removerUltimo(){
+ if(undoStack.length===0) return;
+ let s=JSON.parse(undoStack.pop());
+ histClique=[...s.histClique];apostaAzul=[...s.apostaAzul];resultadosAzul=[...s.resultadosAzul];apostaDeCada=[...s.apostaDeCada];apostaPendente=[...s.apostaPendente];pausado=s.pausado;esperandoGatilho=s.esperandoGatilho;gatilhosPorLinha=[...s.gatilhosPorLinha];gatilhoAtual=s.gatilhoAtual;apostaDaLinha=[...s.apostaDaLinha];ultimaAposta=[...s.ultimaAposta];esperarProximoConjunto=s.esperarProximoConjunto;fechandoAposZero=s.fechandoAposZero;numeroTravado=s.numeroTravado;salvar();render();
+}
+function limparTudo(){if(!confirm('Zerar TUDO do NOVO app?'))return;histClique=[];apostaAzul=[];resultadosAzul=[];apostaDeCada=[];apostaPendente=[];pausado=false;esperandoGatilho=false;gatilhosPorLinha=[];gatilhoAtual=null;apostaDaLinha=[];ultimaAposta=[];esperarProximoConjunto=false;fechandoAposZero=false;numeroTravado=null;undoStack=[];salvar();render();}
+render();
+</script>
+</body>
+</html>
