@@ -78,6 +78,23 @@ let alvos=JSON.parse(localStorage.getItem('alvos2')||'[]');
 let resultados=JSON.parse(localStorage.getItem('resultados2')||'[]');
 let undoStack=[];
 function salvar(){localStorage.setItem('hist_rafigasp2',JSON.stringify(histClique));localStorage.setItem('ciclo2',JSON.stringify(ciclo));localStorage.setItem('alvos2',JSON.stringify(alvos));localStorage.setItem('resultados2',JSON.stringify(resultados));}
+// Contrário de UM número sozinho - ex: 8 -> 1,3,4,6,10,12 / 3 -> 4,5,7,8,10,11
+function contrarioDeUm(u){
+  if(u===0) return [];
+  let inicio = u<=12 ? 1 : u<=24 ? 13 : 25;
+  let fim = inicio+11;
+  let col = colunaDe(u);
+  let ruaInicio = Math.floor((u-1)/3)*3+1;
+  let rua = [ruaInicio, ruaInicio+1, ruaInicio+2];
+  let lista=[];
+  for(let n=inicio;n<=fim;n++){
+    if(colunaDe(n)===col) continue;
+    if(rua.includes(n)) continue;
+    lista.push(n);
+  }
+  return lista;
+}
+// Contrário dos 3 PRIMEIROS - apertado por dúzia - ex: 5,10,34 -> 3,9,26,27,29,30,32,33
 function calcularAlvos(ciclo3){
   let porDz={};
   ciclo3.forEach(u=>{
@@ -97,11 +114,7 @@ function calcularAlvos(ciclo3){
       let col = colunaDe(u);
       let ruaInicio = Math.floor((u-1)/3)*3+1;
       let rua = [ruaInicio, ruaInicio+1, ruaInicio+2];
-      numsDz = numsDz.filter(n=>{
-        if(colunaDe(n)===col) return false;
-        if(rua.includes(n)) return false;
-        return true;
-      });
+      numsDz = numsDz.filter(n=>{ if(colunaDe(n)===col) return false; if(rua.includes(n)) return false; return true; });
     });
     lista = lista.concat(numsDz);
   });
@@ -122,19 +135,25 @@ function render(){
 }
 function pick(n){
   undoStack.push(JSON.stringify({histClique:[...histClique],ciclo:[...ciclo],alvos:[...alvos],resultados:[...resultados]}));
+  // ACERTOU -> PARA e zera, próximo número começa novo ciclo
   if(alvos.length>0 && alvos.includes(n)){
     resultados.push('CERTO');histClique.push(n);
     ciclo=[];alvos=[];
     salvar();render();return;
   }
+  // ERROU MAS JÁ ESTÁ PISCANDO -> NÃO PARA, ACUMULA O CONTRÁRIO DO NOVO NÚMERO JUNTO
+  // Ex: já piscando 3,9,26... + saiu 8 -> soma contrário do 8 (1,3,4,6,10,12) junto
   if(alvos.length>0 && !alvos.includes(n)){
     resultados.push(n===0?'':'ERRO');histClique.push(n);
     if(n!==0){
       ciclo.push(n);
-      alvos = calcularAlvos(ciclo);
+      let novo = contrarioDeUm(n);
+      novo.forEach(x=>{ if(!alvos.includes(x)) alvos.push(x); });
+      alvos.sort((a,b)=>a-b);
     }
     salvar();render();return;
   }
+  // MONTANDO OS 3 PRIMEIROS
   resultados.push('');histClique.push(n);
   if(n!==0){ciclo.push(n);if(ciclo.length===3){alvos=calcularAlvos(ciclo);}}
   salvar();render();
