@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP 2 - NOVO APP</title>
+<title>RAFIGASP 2 - NOVO JEITO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 body{background:#0a0f1a;color:#fff;min-height:100vh}
@@ -12,7 +12,7 @@ body{background:#0a0f1a;color:#fff;min-height:100vh}
 .tab{flex:1;background:#3a4a5a;color:#ccc;text-align:center;padding:10px 2px;border-radius:6px;font-size:12px;font-weight:900}
 .tab.ativo{background:#2e7d32;color:#fff}
 .info{padding:4px 12px;font-size:13px;line-height:1.5}
-.ult{display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px}
+.ult{display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px;min-height:34px}
 .ult span{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;border:1px solid #555}
 .ult span.red{background:#b50000}.ult span.black{background:#222}.ult span.green{background:#00a000}
 .ult span.novo{border:3px solid #00E5FF;box-shadow:0 0 10px #00E5FF}
@@ -55,7 +55,7 @@ button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:900;cursor:po
 </head>
 <body>
 <div class="top-tabs"><div class="tab">WIN44</div><div class="tab">APOSTEIBET</div><div class="tab ativo">DINASTIA PG</div><div class="tab">DINASTIA PP</div></div>
-<div class="info"><b>RAFIGASP 2 - NOVO APP - BASE 22</b><br><b>ULT:</b></div>
+<div class="info"><b>RAFIGASP 2 - NOVO JEITO - BASE 22</b><br><b>ULT:</b></div>
 <div class="ult" id="ultTop"></div>
 <div class="jogar" id="jogarBox"></div>
 <div class="dz"><div class="dz-top"><div>DZ1</div><div>DZ2</div><div>DZ3</div></div><div id="dzGrid"></div></div>
@@ -120,6 +120,7 @@ return t===1?'piscar-verde':t===2?'piscar-amarelo':'piscar-vermelho';
 }
 function ehParaJogar(n){
 if(pausado||esperarProximoConjunto||trioTemAcerto()||fechandoAposZero||esperandoGatilho) return false;
+if(apostaAzul.length===0&&apostaPendente.length===0) return false;
 let c=colunaDe(n); if(c===0) return false;
 return apostaAzul.includes(c)||apostaPendente.includes(c);
 }
