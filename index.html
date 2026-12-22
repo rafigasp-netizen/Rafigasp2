@@ -247,7 +247,7 @@ function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-
 function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
-if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
+if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/15)+' bloco(s) de 15 - ordem 3,2,1'; return; }
 if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=''; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
@@ -275,18 +275,18 @@ return primeiros;
 function conjuntoAtualTemAcerto(){
 let primeiros=getPrimeiros();
 if(primeiros.length===0) return false;
-if(primeiros.length%3===0) return false;
-let inicio=Math.floor(primeiros.length/3)*3;
+if(primeiros.length%5===0) return false;
+let inicio=Math.floor(primeiros.length/5)*5;
 let conjAtual=primeiros.slice(inicio);
 return conjAtual.some(x=>x.r==='CERTO');
 }
 function conjuntoFechadoTeveAcertoBloqueia(){
 let primeiros=getPrimeiros();
-if(primeiros.length===0 || primeiros.length%3!==0) return false;
-let ultimo=primeiros.slice(-3);
+if(primeiros.length===0 || primeiros.length%5!==0) return false;
+let ultimo=primeiros.slice(-5);
 if(!ultimo.some(x=>x.r==='CERTO')) return false;
 let marcados=getNumerosMarcados();
-if(marcados.length%9===0) return false;
+if(marcados.length%15===0) return false;
 return true;
 }
 function trioAtualTemAcerto(){
@@ -318,7 +318,7 @@ return 3;
 }
 function getTrioDoConjunto(){
 let marcados=getNumerosMarcados();
-let trioIndex=Math.floor(marcados.length/3)%3;
+let trioIndex=Math.floor(marcados.length/3)%5;
 return trioIndex+1;
 }
 function temJogadaAtivaEmbaixo(){
@@ -345,14 +345,14 @@ let marcados=getNumerosMarcados();
 if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar.</div>';
 let primeiros=getPrimeiros();
 let grupos=[];
-for(let i=0;i<primeiros.length;i+=3){ grupos.push(primeiros.slice(i,i+3)); }
-let gruposFechados=grupos.filter(g=>g.length===3);
+for(let i=0;i<primeiros.length;i+=5){ grupos.push(primeiros.slice(i,i+5)); }
+let gruposFechados=grupos.filter(g=>g.length===5);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
 let piscaAtual=classePiscar();
 let gruposHtml=gruposOrdem.map((g,idx)=>{
-let ehAtual=idx===0 && g.length<3;
+let ehAtual=idx===0 && g.length<5;
 let classe=ehAtual?' atual':'';
 let piscaClasse=ehAtual?(' '+piscaAtual):'';
 let gInvertido=[...g].reverse();
@@ -362,19 +362,19 @@ return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
 return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
 }).join('');
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 5</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
 function montarPieHTML(){
 let blocos=[];
-for(let i=0;i<histClique.length;i+=9){
+for(let i=0;i<histClique.length;i+=15){
 let nums=[];
-for(let j=i;j<Math.min(i+9,histClique.length);j++){ nums.push({n:histClique[j], idx:j, r:resultadosAzul[j]||''}); }
+for(let j=i;j<Math.min(i+15,histClique.length);j++){ nums.push({n:histClique[j], idx:j, r:resultadosAzul[j]||''}); }
 blocos.push(nums);
 }
 blocos=blocos.reverse();
 let html='<div class="linhas9">';
 blocos.forEach((bloco, idxBloco)=>{
-let travado=bloco.length===9;
+let travado=bloco.length===15;
 let ehAtual=idxBloco===0 && !travado;
 let classe=travado?' travada':(ehAtual?' atual':'');
 let ordem=[...bloco].reverse();
@@ -404,11 +404,11 @@ function montarPieMarcadosHTML(){
 let marcados=getNumerosMarcados();
 if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
 let linhas9=[];
-for(let i=0;i<marcados.length;i+=9){ linhas9.push(marcados.slice(i,i+9)); }
+for(let i=0;i<marcados.length;i+=15){ linhas9.push(marcados.slice(i,i+15)); }
 let linhasOrdem=[...linhas9].reverse();
 let html='<div class="linhas9">';
 linhasOrdem.forEach((linha9, idxLinha)=>{
-let travada=linha9.length===9;
+let travada=linha9.length===15;
 let ehAtual=idxLinha===0 && !travada;
 let classe=travada?' travada':(ehAtual?' atual':'');
 let trios=[];
@@ -432,7 +432,7 @@ html+='</div>';
 return html;
 }
 function montarDiagHTML(){
-return montarHistPrimeiraTentativaHTML()+'<div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="height:8px"></div>'+montarPieMarcadosHTML()+'</div>';
+return montarHistPrimeiraTentativaHTML()+'<div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 5 trios de 3 travado</b><div style="height:8px"></div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
@@ -680,11 +680,11 @@ function pick(n){
     salvarAzul();
   }
   let marcadosApos = getNumerosMarcados();
-  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%9===0){
+  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%15===0){
     pausadoEsperandoProximo=true; esperandoNovoGatilho=false; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; numeroTravado=null; apostaAzul=[]; apostaPendente=[]; apostaDaLinha=[];
     salvarAzul();
   }
-  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%3===0 && marcadosApos.length%9!==0){
+  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%3===0 && marcadosApos.length%15!==0){
     if(apostaAzul.length===0 && apostaPendente.length===0 && !esperandoNovoGatilho && !pausadoEsperandoProximo){
       let apostaRestaurar = apostaDaLinha.length>0 ? [...apostaDaLinha] : [];
       if(apostaRestaurar.length===0){
