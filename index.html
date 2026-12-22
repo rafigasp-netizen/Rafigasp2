@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - SEM TRIO SEM GATILHO</title>
+<title>RAFIGASP2 - GATILHO 20 NAO APAGA MAIS</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -695,7 +695,7 @@ function pick(n){
     salvarAzul();
   }
   let marcadosApos = getNumerosMarcados();
-  if(marcadosApos.length>0 && marcadosApos.length%9===0){
+  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%9===0){
     pausadoEsperandoProximo=true; esperandoNovoGatilho=false; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; numeroTravado=null; apostaAzul=[]; apostaPendente=[]; apostaDaLinha=[];
     salvarAzul();
   }
