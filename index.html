@@ -351,7 +351,8 @@ let gruposFechados=grupos.filter(g=>g.length===3);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
-let piscaAtual=classePiscar();
+let segundoAtualTemAcerto = (gruposOrdem[0] && gruposOrdem[0].length<3 && gruposOrdem[0].some(x=>x.r==='CERTO'));
+let piscaAtual=segundoAtualTemAcerto?'':classePiscar();
 let gruposHtml=gruposOrdem.map((g,idx)=>{
 let ehAtual=idx===0 && g.length<3;
 let classe=ehAtual?' atual':'';
