@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - HIST 1ª DE 3 EM 3</title>
+<title>RAFIGASP2 - CONJUNTO 3 TRAVA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -171,6 +171,9 @@ body{touch-action:pan-x pan-y}
 .hist-primeira-alerta{border:3px solid #FFFF00 !important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.4);animation:piscarAmarelo 0.8s infinite}
 .hist-primeira-badge{background:#FFFF00;color:#000;font-size:11px;font-weight:900;padding:3px 10px;border-radius:10px;white-space:nowrap}
 .grupo3{display:flex;gap:4px;background:#222;border:1px solid #444;border-radius:20px;padding:3px}
+.grupo3.travado{border:2px solid #00FF00 !important;background:#0a1a0a}
+.grupo3.atual{border:2px solid #00E5FF !important;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.grupo3-label{font-size:9px;font-weight:900;color:#00FF00;text-align:center}
 </style>
 </head>
 <body>
@@ -317,17 +320,20 @@ let certos=primeiros.filter(x=>x.r==='CERTO').length;
 let erros=primeiros.filter(x=>x.r==='ERRO').length;
 let errosSegPrimeira=contarErrosSeguidosPrimeira();
 let alerta = errosSegPrimeira>=2;
-let ordem=primeiros.slice().reverse();
 let grupos=[];
-for(let i=0;i<ordem.length;i+=3){ grupos.push(ordem.slice(i,i+3)); }
-let gruposHtml=grupos.map(g=>{
+for(let i=0;i<primeiros.length;i+=3){ grupos.push(primeiros.slice(i,i+3)); }
+let gruposOrdem=[...grupos].reverse();
+let gruposHtml=gruposOrdem.map((g,idx)=>{
+let travado=g.length===3;
+let ehAtual=idx===0 && !travado;
+let classe=travado?' travado':(ehAtual?' atual':'');
 let bolas=g.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="grupo3">'+bolas+'</div>';
+return '<div><div class="grupo3'+classe+'">'+bolas+'</div><div class="grupo3-label">'+(travado?'🔒 TRAVADO':(ehAtual?'▶ ATUAL':''))+'</div></div>';
 }).join('');
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px" class="'+(alerta?'hist-primeira-alerta':'')+'"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - de 3 em 3</b> '+(alerta?'<span class="hist-primeira-badge">⚠️ 2 ERROS NA 1ª - PISCA AMARELO</span>':'')+'<span style="color:#888;font-size:11px"> Total: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+primeiros.length+' trios</span><div style="color:#888;font-size:11px;margin:6px 0">Ex: Gatilho (14) - 1º número foi 24, só o 24 entra aqui. Agrupado de 3 em 3.</div><div class="linha9-pares">'+gruposHtml+'</div></div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px" class="'+(alerta?'hist-primeira-alerta':'')+'"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3 trava</b> '+(alerta?'<span class="hist-primeira-badge">⚠️ 2 ERROS NA 1ª - PISCA AMARELO</span>':'')+'<span style="color:#888;font-size:11px"> Total: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+primeiros.length+' trios - '+grupos.length+' conjuntos</span><div style="color:#888;font-size:11px;margin:6px 0">Conjunto de 3 trava quando fecha 3. Quando vier os próximos 3, trava o novo e empurra o outro pra frente. Mais novo sempre na frente.</div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
 function montarPieHTML(){
 let blocos=[];
