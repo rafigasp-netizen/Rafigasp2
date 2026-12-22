@@ -2,165 +2,644 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP 2 - CONTRARIO</title>
+<title>RAFIGASP NATAL - PAISAGEM</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
-#wrap{width:100%;height:100vh;height:100dvh;overflow:auto}
-#app{width:100%;height:100%;display:flex;flex-direction:column;padding:5px;gap:5px}
+body{touch-action:pan-x pan-y}
+#wrap{width:100%;height:100vh;height:100dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+#app{width:100%;height:100%;min-height:100%;display:flex;flex-direction:column;padding:5px;gap:5px;transform-origin:top left;will-change:transform}
+.neve{position:fixed;top:-20px;z-index:9999;pointer-events:none;animation:cairNeve linear infinite;font-size:18px;opacity:0.9}
+@keyframes cairNeve{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0.3}}
+.pisca-natal{position:fixed;top:0;left:0;right:0;height:6px;z-index:9998;display:flex;justify-content:space-around;pointer-events:none}
+.pisca-natal span{width:10px;height:10px;border-radius:50%;animation:piscaNatal 1s infinite alternate}
+.pisca-natal span:nth-child(1){background:#FF0000}.pisca-natal span:nth-child(2){background:#00FF00;animation-delay:0.2s}.pisca-natal span:nth-child(3){background:#FFFF00;animation-delay:0.4s}.pisca-natal span:nth-child(4){background:#00E5FF;animation-delay:0.6s}.pisca-natal span:nth-child(5){background:#FF00FF;animation-delay:0.8s}.pisca-natal span:nth-child(6){background:#FF0000;animation-delay:0.1s}.pisca-natal span:nth-child(7){background:#00FF00;animation-delay:0.3s}.pisca-natal span:nth-child(8){background:#FFFF00;animation-delay:0.5s}.pisca-natal span:nth-child(9){background:#00E5FF;animation-delay:0.7s}.pisca-natal span:nth-child(10){background:#FF00FF;animation-delay:0.9s}
+@keyframes piscaNatal{0%{opacity:0.2;box-shadow:0 0 2px #fff}100%{opacity:1;box-shadow:0 0 12px #fff}}
+#santaOverlay{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;flex-direction:column;pointer-events:none}
+#santaOverlay.mostrar{display:flex}
+.santa-dancando{font-size:110px;animation:dancaSanta 0.5s infinite alternate;line-height:1;filter:drop-shadow(0 0 20px rgba(255,255,255,0.8))}
+@keyframes dancaSanta{0%{transform:rotate(-15deg) translateY(0) scale(1)}50%{transform:rotate(15deg) translateY(-20px) scale(1.1)}100%{transform:rotate(-15deg) translateY(0) scale(1)}}
+.santa-texto{background:#FF0000;color:#fff;padding:12px 24px;border-radius:20px;font-size:24px;font-weight:900;border:3px solid #fff;box-shadow:0 0 20px #FF0000;animation:piscarSanta 0.4s infinite alternate;text-align:center;line-height:1.2}
+@keyframes piscarSanta{0%{transform:scale(1)}100%{transform:scale(1.08)}}
+.santa-confete{font-size:30px;animation:dancaSanta 0.4s infinite alternate}
 .topo{display:flex;gap:5px;align-items:center;height:82px;flex-shrink:0}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.quadrado-azul{flex:1;display:flex;gap:10px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 10px;align-items:center;overflow:hidden}
-.jogar-num{font-size:38px;font-weight:900;line-height:1}
-.jogar-col{font-size:22px;font-weight:900;color:#00E5FF;line-height:1.1}
-.jogar-sem{font-size:14px;font-weight:900;color:#888;text-align:center;line-height:1.2}
-.hist-topo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
-.hist-topo-titulo{font-size:11px;font-weight:900;color:#aaa}
-.hist-topo-chips{display:flex;gap:4px;flex-wrap:wrap}
-.hist-chip{display:inline-flex;padding:3px 7px;border-radius:12px;font-size:12px;font-weight:900}
-.hist-chip.certo{background:#00FF00;color:#000}.hist-chip.erro{background:#FF0000;color:#fff}
-.btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;height:44px;white-space:nowrap}
+.zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
+.quadrado-azul{flex:1;display:flex;gap:10px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 10px;align-items:center;justify-content:flex-start;overflow:hidden;cursor:pointer;flex-wrap:nowrap}
+.jogar-box{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;flex-shrink:0;border-right:2px solid #00E5FF;padding-right:12px;min-width:170px}
+.jogar-col{font-size:28px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
+.jogar-col b{color:#00E5FF;font-size:28px}
+.jogar-sem{font-size:14px;font-weight:900;color:#888;line-height:1.2;text-align:center}
+.jogar-num{font-size:38px;font-weight:900;color:#fff;line-height:1}
+.hist-topo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;overflow:hidden}
+.hist-topo-titulo{font-size:10px;font-weight:900;color:#aaa;white-space:nowrap}
+.hist-topo-chips{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;align-items:center}
+.hist-chip{display:inline-flex;align-items:center;gap:2px;padding:3px 7px;border-radius:12px;font-size:12px;font-weight:900;white-space:nowrap;flex-shrink:0}
+.hist-chip.certo{background:#00FF00;color:#000}
+.hist-chip.erro{background:#FF0000;color:#fff}
+.hist-topo-vazio{font-size:11px;color:#666;font-weight:700}
+.hist-separado{display:none !important}
+.hist-col{display:none !important}
+.par-num{display:flex;gap:2px;background:#222;border:1px solid #555;border-radius:20px;padding:2px;flex-shrink:0}
+.par-num.travado{border:2px solid #00FF00 !important;background:#0a1a0a}
+.top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
+.top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
+.top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF}
+.top-num.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
+.top-marca{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
+.top-marca.certo{background:#00FF00;color:#000}
+.top-marca.erro{background:#FF0000;color:#fff}
+.btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
+.btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
-.col-esq{display:flex;flex-direction:column;gap:4px;overflow:hidden;height:100%}
-#colEsq{flex:1;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
-.btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2}
-.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;min-height:44px;display:flex;align-items:center;justify-content:center;position:relative}
+.col-esq{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden;height:100%}
+#colEsq{flex:1;display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;overflow-x:hidden}
+#colEsq::-webkit-scrollbar{width:3px}
+#colEsq::-webkit-scrollbar-thumb{background:#D4AF37;border-radius:3px}
+.btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2;flex-shrink:0}
+.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
 .col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
-.marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900}
-.marca.x{color:#FF0000}.marca.c{color:#00FF00}
-.btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px}
-.mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden;position:relative}
-.grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0}
-.marca-dagua{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0.16}
-.marca-dagua b{color:#D4AF37;font-size:42px;letter-spacing:6px}
-.marca-dagua span{color:#D4AF37;font-size:12px;letter-spacing:6px}
-.cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-height:60px;position:relative;z-index:2}
+.marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1}
+.marca.x{color:#FF0000}
+.marca.c{color:#00FF00}
+.btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4);flex-shrink:0;position:sticky;bottom:0;z-index:10;width:100%}
+.btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
+.mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden;position:relative}
+.grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden;position:relative;z-index:2}
+.marca-dagua{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;z-index:1;opacity:0.16}
+.marca-dagua b{color:#D4AF37;font-size:42px;letter-spacing:6px;text-align:center;line-height:1;text-shadow:0 0 10px rgba(212,175,55,0.3)}
+.marca-dagua span{color:#D4AF37;font-size:12px;letter-spacing:6px;text-align:center}
+.cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
-.cell-mesa.piscar-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00;animation:piscarVerde 0.8s infinite}
-@keyframes piscarVerde{0%,100%{opacity:1}50%{opacity:0.35}}
+.cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
+@keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
+.cell-mesa.piscar-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.5);z-index:2;animation:piscarVerde 0.8s infinite}
+@keyframes piscarVerde{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
+.cell-mesa.piscar-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);z-index:2;animation:piscarAmarelo 0.8s infinite}
+@keyframes piscarAmarelo{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
+.cell-mesa.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);z-index:2;animation:piscarVermelho 0.8s infinite}
+@keyframes piscarVermelho{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
+#pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+#pistaOverlay.aberto{display:flex}
+.pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
+.pista{width:min(96vw,860px);background:#fff;border:2px solid #ccc;border-radius:100px;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
+.pista-top,.pista-bottom{display:grid;grid-template-columns:repeat(17,1fr)}
+.pista-meio{display:grid;grid-template-columns:52px 1fr 52px}
+.pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
+.pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
+.pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
+.pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
+.pista-num.piscar-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.6);z-index:2;animation:piscarVerde 0.8s infinite}
+.pista-num.piscar-amarelo{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscarAmarelo 0.8s infinite}
+.pista-num.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.6);z-index:2;animation:piscarVermelho 0.8s infinite}
+.pista-lado{display:flex;flex-direction:column}
+.pista-lado .pista-num{flex:1}
+.pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
+.pista-setor{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#666;font-weight:400;cursor:pointer;padding:8px 4px;line-height:1.2;border-right:1px solid #ddd;background:#fff}
+.pista-setor:last-child{border-right:0}
+.pista-setor.ativo{background:#FFF9C4;color:#000;font-weight:900}
+.pista-botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn-pista{background:#333;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.btn-pista-dourado{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 #virar{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
 @media (orientation: portrait){ #virar{display:flex} }
+#historicoOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;align-items:center;justify-content:center;padding:10px}
+#historicoOverlay.aberto{display:flex}
+.hist-stat{width:min(96vw,900px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+.hist-stat-top{position:relative;padding:14px 10px 0;text-align:center}
+.hist-stat-titulo{color:#fff;font-size:18px;font-weight:700;letter-spacing:0.5px}
+.hist-stat-fechar{position:absolute;right:12px;top:10px;color:#888;font-size:20px;cursor:pointer;font-weight:400}
+.hist-abas{display:flex;margin:12px 10px 0;border-bottom:1px solid #333}
+.hist-aba{flex:1;text-align:center;padding:10px 4px;color:#777;font-size:14px;cursor:pointer;font-weight:500}
+.hist-aba.ativo{color:#fff;font-weight:700;border-bottom:3px solid #C9A86A}
+.hist-grid{padding:16px 14px;overflow:auto;flex:1}
+.hist-vazio{color:#888;text-align:center;padding:30px 10px;font-size:14px;line-height:1.5}
+.hist-sep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
+.hist-sep-bloco{border:2px solid #333;border-radius:10px;overflow:hidden;background:#111}
+.hist-sep-titulo{background:#222;padding:8px 10px;font-size:13px;font-weight:900;color:#00E5FF;text-align:center}
+.hist-sep-titulo span{color:#888;font-weight:400;font-size:11px;display:block;margin-top:2px}
+.hist-sep-nums{display:flex;flex-direction:column;gap:6px;padding:10px;align-items:center}
+.hist-sep-num{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0}
+.hist-sep-num.red{background:#C62828}.hist-sep-num.black{background:#2b2e35}.hist-sep-num.green{background:#2E7D32}
+.hist-sep-num.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
+.hist-stat-rodape{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #333}
+.btn-hist-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.pie-wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pie-box{flex:1;min-width:220px;background:#111;border:2px solid #333;border-radius:12px;padding:12px;text-align:center}
+.pie{width:130px;height:130px;border-radius:50%;margin:8px auto;position:relative}
+.pie-centro{position:absolute;inset:32px;background:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+.pie-leg{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:12px}
+.pie-leg div{display:flex;justify-content:space-between;gap:8px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:6px}
+.diag-linha{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.diag-label{width:90px;text-align:right;font-weight:900}
+.diag-barra{flex:1;height:22px;background:#222;border-radius:10px;overflow:hidden;display:flex}
+.diag-fill-c{height:100%;background:#00FF00}
+.diag-fill-e{height:100%;background:#FF0000}
+.diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
+.seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
+.linhas9{display:flex;flex-direction:column;gap:12px}
+.linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px}
+.linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.linha9.travada{border:2px solid #00FF00}
+.linha9-pares{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.bola9{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0;color:#fff}
+.bola9.red{background:#C62828}
+.bola9.black{background:#2b2e35}
+.bola9.green{background:#2E7D32}
+.bola9.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
+.bola9.novo{border:3px solid #00E5FF;box-shadow:0 0 10px #00E5FF}
+.bola-gatilho{width:38px;height:38px;border-radius:8px;border:3px solid #D4AF37;background:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0;color:#D4AF37}
+.marca9{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000;z-index:2}
+.marca9.c{background:#00FF00;color:#000}
+.marca9.x{background:#FF0000;color:#fff}
+.tentativa-badge{font-size:11px;font-weight:900;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.tentativa-badge.t1{background:#00FF00;color:#000}
+.tentativa-badge.t2{background:#FFFF00;color:#000}
+.tentativa-badge.t3{background:#FF0000;color:#fff}
+.tentativa-badge.espera{background:#888;color:#000}
+.tentativa-badge.gatilho{background:#D4AF37;color:#000}
+.tentativa-badge.pausa{background:#FF9800;color:#000}
 </style>
 </head>
 <body>
-<div id="virar"><span style="font-size:60px">🎅</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR</b><p style="color:#aaa;font-size:13px">Modelo em PAISAGEM igual o outro.<br>Vire o celular deitado.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO</button></div>
+<div class="pisca-natal"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div id="santaOverlay"><div class="santa-confete">🎄 🎁 ⭐ 🎄 🎁 ⭐</div><div class="santa-dancando">🎅</div><div class="santa-texto">🎉 PARABÉNS JOGADOR! 🎉<br><span style="font-size:14px">VOCÊ ACERTOU! 🎄</span></div><div class="santa-confete">🎁 ⭐ 🎄 🎁 ⭐ 🎄</div></div>
+<div id="virar"><span style="font-size:60px">🎅</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR 🎄</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO 🎅</button></div>
 <div id="wrap"><div id="app">
 <div class="topo">
 <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
-<div class="quadrado-azul"><div id="jogarBox"></div><div id="histTopo"></div></div>
+<div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histTopo"></div></div>
+<button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU 🎄</button>
 <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
 <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
 <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
 </div>
 <div class="meio">
-<div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="alert('Ciclo: '+(ciclo.join(', ')||'vazio')+'\nPiscando: '+(alvos.length?alvos.join(', '):'não'))">📋 VER CICLO</button></div>
-<div class="mesa"><div class="marca-dagua"><b>RAFIGASP 2</b><span>CONTRARIO</span></div><div class="grid-mesa" id="gridMesa"></div></div>
+<div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO 🎅<small id="histQtd">0 números</small></button></div>
+<div class="mesa"><div class="marca-dagua"><b>RAFIGASP 🎄</b><span>COACH DA ROLETA</span></div><div class="grid-mesa" id="gridMesa"></div></div>
 </div>
 </div></div>
+<div class="zoomInfo" id="zoomInfo"></div>
+<div id="pistaOverlay">
+<div class="pista-titulo">🎅 European Roulette 🎄</div>
+<div class="pista">
+<div class="pista-top" id="pistaTop"></div>
+<div class="pista-meio">
+<div class="pista-lado" id="pistaEsq"></div>
+<div class="pista-centro">
+<div class="pista-setor" data-setor="serie58" onclick="clicarSetor('serie58',this)">SERIE 5/8</div>
+<div class="pista-setor" data-setor="orphelins" onclick="clicarSetor('orphelins',this)">ORPHELINS</div>
+<div class="pista-setor" data-setor="serie023" onclick="clicarSetor('serie023',this)">SERIE 0/2/3</div>
+<div class="pista-setor" data-setor="zero" onclick="clicarSetor('zero',this)">ZERO SPIEL</div>
+</div>
+<div class="pista-lado" id="pistaDir"></div>
+</div>
+<div class="pista-bottom" id="pistaBottom"></div>
+</div>
+<div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
+</div>
+<div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
+<div class="hist-stat">
+<div class="hist-stat-top"><div class="hist-stat-titulo">🎅 Statistics - Separado por Coluna 🎄</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
+<div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
+<div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
+</div>
+</div>
 <script>
-const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
-const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
-const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
-function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
-function colunaDe(n){if(n===0)return 0;if(COL2.includes(n))return 2;if(COL1.includes(n))return 1;if(COL3.includes(n))return 3;return 0;}
-function telaCheia(e){e&&e.stopPropagation();if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}else{document.exitFullscreen&&document.exitFullscreen();}}
+let abaHistAtual='nums';
+function mostrarSanta(){ let s=document.getElementById('santaOverlay'); s.classList.add('mostrar'); setTimeout(()=>{ s.classList.remove('mostrar'); },2500); }
+function criarNeve(){ for(let i=0;i<18;i++){ let f=document.createElement('div'); f.className='neve'; f.innerText=['❄','❄️','🎄','⭐'][Math.floor(Math.random()*4)]; f.style.left=(Math.random()*100)+'vw'; f.style.animationDuration=(4+Math.random()*5)+'s'; f.style.animationDelay=(Math.random()*5)+'s'; f.style.fontSize=(12+Math.random()*14)+'px'; document.body.appendChild(f); } }
+criarNeve();
+function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
+function montarParesHTML(itens,classeNum){
+let pares=[];
+for(let i=0;i<itens.length;i+=2){ pares.push(itens.slice(i,i+2)); }
+pares=pares.reverse();
+if(pares.length===0) return '<span style="color:#666;font-size:12px">Nenhum número ainda</span>';
+return pares.map((par)=>{
+if(par.length===1){
+let o=par[0];let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+return '<div class="par-num"><div class="'+classeNum+' vazio"> </div><div class="'+classeNum+' '+cor(o.n)+'">'+o.n+marca+'</div></div>';
+} else {
+let a=par[0],b=par[1];
+let mA=a.r==='CERTO'?'<span class="top-marca certo">✓</span>':a.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+let mB=b.r==='CERTO'?'<span class="top-marca certo">✓</span>':b.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+return '<div class="par-num"><div class="'+classeNum+' '+cor(b.n)+'">'+b.n+mB+'</div><div class="'+classeNum+' '+cor(a.n)+'">'+a.n+mA+'</div></div>';
+}
+}).join('');
+}
+function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-aba').forEach(e=>e.classList.remove('ativo')); if(aba==='pie') document.getElementById('abaPie').classList.add('ativo'); if(aba==='diag') document.getElementById('abaDiag').classList.add('ativo'); if(aba==='nums') document.getElementById('abaNums').classList.add('ativo'); renderHistConteudo(); }
+function renderHistConteudo(){
+let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
+if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
+if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
+if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - (GATILHO) + 3 trios de 3 = 9 trava, pausa e espera próximo número'; return; }
+let grupos=agruparPorCol();let html='<div class="hist-sep">';
+[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
+let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
+html+='<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span><b class="placar-verde">'+certos+' ✓</b> • <b class="placar-vermelho">'+erros+' ✕</b> • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
+html+=montarParesHTML(itens,'hist-sep-num');
+html+='</div></div>'; });
+html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
+}
+function getNumerosMarcados(){
+let lista=[];
+for(let i=0;i<histClique.length;i++){
+let temAposta=(apostaDeCada[i]||'')!=='';
+let temResultado=(resultadosAzul[i]==='CERTO'||resultadosAzul[i]==='ERRO');
+if(temAposta && temResultado){ lista.push({n:histClique[i], idx:i, r:resultadosAzul[i]}); }
+}
+return lista;
+}
+function trioAtualTemAcerto(){
+let marcados=getNumerosMarcados();
+if(marcados.length===0) return false;
+if(marcados.length%3===0) return false;
+let inicio=Math.floor(marcados.length/3)*3;
+let trioAtual=marcados.slice(inicio);
+return trioAtual.some(x=>x.r==='CERTO');
+}
+function getTentativaAtual(){
+let marcados=getNumerosMarcados();
+let pos = marcados.length % 3;
+if(pos===0) return 1;
+if(pos===1) return 2;
+return 3;
+}
+function classePiscar(){
+if(pausadoEsperandoProximo) return '';
+if(esperandoNovoGatilho) return '';
+if(trioAtualTemAcerto()) return '';
+if(fechandoAposZero) return '';
+if(esperarProximoConjunto) return '';
+let t=getTentativaAtual();
+if(apostaPendente.length>0 && apostaAzul.length===0) return 'piscar-verde';
+if(t===1) return 'piscar-verde';
+if(t===2) return 'piscar-amarelo';
+return 'piscar-vermelho';
+}
+function montarPieHTML(){
+let blocos=[];
+for(let i=0;i<histClique.length;i+=9){
+let nums=[];
+for(let j=i;j<Math.min(i+9,histClique.length);j++){ nums.push({n:histClique[j], idx:j, r:resultadosAzul[j]||''}); }
+blocos.push(nums);
+}
+blocos=blocos.reverse();
+let html='<div class="linhas9">';
+blocos.forEach((bloco, idxBloco)=>{
+let travado=bloco.length===9;
+let ehAtual=idxBloco===0 && !travado;
+let classe=travado?' travada':(ehAtual?' atual':'');
+let ordem=[...bloco].reverse();
+let pares=[];
+for(let i=0;i<ordem.length;i+=2){ pares.push(ordem.slice(i,i+2)); }
+let paresHtml=pares.map((par)=>{
+if(par.length===1){
+let o=par[0];
+let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+let ehNovo=(idxBloco===0 && ordem.indexOf(o)===0);
+return '<div class="par-num"><div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div><div class="bola9 vazio"> </div></div>';
+} else {
+let a=par[0], b=par[1];
+let mA=a.r==='CERTO'?'<span class="marca9 c">✓</span>':a.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+let mB=b.r==='CERTO'?'<span class="marca9 c">✓</span>':b.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+let ehNovoA=(idxBloco===0 && ordem.indexOf(a)===0);
+let ehNovoB=(idxBloco===0 && ordem.indexOf(b)===0);
+return '<div class="par-num"><div class="bola9 '+cor(a.n)+' '+(ehNovoA?'novo':'')+'">'+a.n+mA+'</div><div class="bola9 '+cor(b.n)+' '+(ehNovoB?'novo':'')+'">'+b.n+mB+'</div></div>';
+}
+}).join('');
+html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+paresHtml+'</div></div>';
+});
+html+='</div>';
+return html;
+}
+function montarPieMarcadosHTML(){
+let marcados=getNumerosMarcados();
+if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
+let linhas9=[];
+for(let i=0;i<marcados.length;i+=9){ linhas9.push(marcados.slice(i,i+9)); }
+let linhasOrdem=[...linhas9].reverse();
+let html='<div class="linhas9">';
+linhasOrdem.forEach((linha9, idxLinha)=>{
+let travada=linha9.length===9;
+let ehAtual=idxLinha===0 && !travada;
+let classe=travada?' travada':(ehAtual?' atual':'');
+let trios=[];
+for(let i=0;i<linha9.length;i+=3){ trios.push(linha9.slice(i,i+3)); }
+// REGRA FINAL: mais novo sempre na frente - trio mais novo na frente E numero mais novo na frente dentro do trio
+// Ex: (2) [2 5 8] [3 6 9] e se ultimo foi 3, fica [3 2] e nao [2 3]
+trios=[...trios].reverse();
+let triosHtml=trios.map((trio)=>{
+let travadoTrio=trio.length===3;
+let trioMostra=[...trio].reverse();
+let bolas=trioMostra.map((o)=>{
+let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+let ehNovo=(idxLinha===0 && o.idx===marcados[marcados.length-1].idx);
+return '<div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div>';
+}).join('');
+return '<div class="par-num'+(travadoTrio?' travado':'')+'">'+bolas+'</div>';
+}).join('');
+let gatilho = gatilhosPorLinha[linhas9.length-1-idxLinha];
+let gatilhoHtml = gatilho!==undefined && gatilho!==null ? '<div class="bola-gatilho">('+gatilho+')</div>' : '';
+html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+gatilhoHtml+triosHtml+'</div></div>';
+});
+html+='</div>';
+return html;
+}
+function montarDiagHTML(){
+let grupos=agruparPorCol();
+let linhas=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
+let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=itens.filter(x=>x.r==='ERRO').length;let tot=c+e||1;
+return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
+}).join('');
+let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎅 Diagrams - Acertos por Coluna 🎄</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: (2) [2 5 8] [3 6 9] - mais novo sempre na frente, trio e numero - ultimo foi 3 fica [3 2] - 1ª VERDE, 2ª AMARELO, 3ª VERMELHO - se acertar para de piscar e espera completar os 3 - fechou 3 trios TRAVA, PAUSA e espera próximo número. Ex: saiu 30 vira (30) e manda COL 1/3</div>'+montarPieMarcadosHTML()+'</div>';
+}
+function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
+function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
 let zoomLevel=1;
-function aplicaZoom(){let app=document.getElementById('app');app.style.transform='scale('+zoomLevel+')';app.style.width=(100/zoomLevel)+'%';app.style.height=(100/zoomLevel)+'%';}
+function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
 function zoomMais(e){e&&e.stopPropagation();zoomLevel=Math.min(2.5,zoomLevel+0.15);aplicaZoom();}
 function zoomMenos(e){e&&e.stopPropagation();zoomLevel=Math.max(1,zoomLevel-0.15);aplicaZoom();}
-let histClique=JSON.parse(localStorage.getItem('hist_rafigasp2')||'[]');
-let ciclo=JSON.parse(localStorage.getItem('ciclo2')||'[]');
-let alvos=JSON.parse(localStorage.getItem('alvos2')||'[]');
-let resultados=JSON.parse(localStorage.getItem('resultados2')||'[]');
-let undoStack=[];
-function salvar(){localStorage.setItem('hist_rafigasp2',JSON.stringify(histClique));localStorage.setItem('ciclo2',JSON.stringify(ciclo));localStorage.setItem('alvos2',JSON.stringify(alvos));localStorage.setItem('resultados2',JSON.stringify(resultados));}
-// Contrário de UM número sozinho - ex: 8 -> 1,3,4,6,10,12 / 3 -> 4,5,7,8,10,11
-function contrarioDeUm(u){
-  if(u===0) return [];
-  let inicio = u<=12 ? 1 : u<=24 ? 13 : 25;
-  let fim = inicio+11;
-  let col = colunaDe(u);
-  let ruaInicio = Math.floor((u-1)/3)*3+1;
-  let rua = [ruaInicio, ruaInicio+1, ruaInicio+2];
-  let lista=[];
-  for(let n=inicio;n<=fim;n++){
-    if(colunaDe(n)===col) continue;
-    if(rua.includes(n)) continue;
-    lista.push(n);
+aplicaZoom();
+let pinchDist=0,pinchStart=1; let wrap=document.getElementById('wrap');
+wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; pinchDist=Math.sqrt(dx*dx+dy*dy); pinchStart=zoomLevel; } },{passive:true});
+wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
+let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
+const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
+const MAPA_AZUL={0:[1,3],2:[1,2],4:[2,3],6:[2,3],8:[1,2],10:[2,3],12:[1,2],14:[1,2],16:[1,2],18:[1,2],20:[1,3],22:[1,3],24:[2,3],26:[2,3],28:[2,3],30:[1,3],32:[1,2],34:[2,3],36:[1,3]};
+const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
+const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
+const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
+function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
+function ehPar(n){ return n!==0 && n%2===0; }
+let modoLista=true;
+function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO':'MODO NORMAL'); render(); }
+function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
+let numeroTravado = localStorage.getItem('numeroTravado') ? parseInt(localStorage.getItem('numeroTravado')) : null;
+let apostaAzul=JSON.parse(localStorage.getItem('apostaAzul')||'[]');
+let resultadosAzul=JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
+let apostaDeCada=JSON.parse(localStorage.getItem('apostaDeCada')||'[]');
+let apostaPendente=JSON.parse(localStorage.getItem('apostaPendente')||'[]');
+let errosPendente=parseInt(localStorage.getItem('errosPendente')||'0');
+let esperarProximoConjunto = localStorage.getItem('esperarProximoConjunto')==='1';
+let ultimaAposta = JSON.parse(localStorage.getItem('ultimaAposta')||'[]');
+let fechandoAposZero = localStorage.getItem('fechandoAposZero')==='1';
+let esperandoNovoGatilho = localStorage.getItem('esperandoNovoGatilho')==='1';
+let pausadoEsperandoProximo = localStorage.getItem('pausadoEsperandoProximo')==='1';
+let gatilhosPorLinha = JSON.parse(localStorage.getItem('gatilhosPorLinha')||'[]');
+let gatilhoAtual = localStorage.getItem('gatilhoAtual') ? parseInt(localStorage.getItem('gatilhoAtual')) : null;
+let apostaDaLinha = JSON.parse(localStorage.getItem('apostaDaLinha')||'[]');
+function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('esperarProximoConjunto', esperarProximoConjunto?'1':'0'); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('fechandoAposZero', fechandoAposZero?'1':'0'); localStorage.setItem('esperandoNovoGatilho', esperandoNovoGatilho?'1':'0'); localStorage.setItem('pausadoEsperandoProximo', pausadoEsperandoProximo?'1':'0'); localStorage.setItem('gatilhosPorLinha', JSON.stringify(gatilhosPorLinha)); localStorage.setItem('gatilhoAtual', gatilhoAtual===null?'':String(gatilhoAtual)); localStorage.setItem('apostaDaLinha', JSON.stringify(apostaDaLinha)); }
+function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
+function ehColunaParaJogar(n){
+if(pausadoEsperandoProximo) return false;
+if(esperarProximoConjunto) return false;
+if(trioAtualTemAcerto()) return false;
+if(fechandoAposZero) return false;
+if(esperandoNovoGatilho) return false;
+let c=colunaDe(n); if(c===0) return false;
+if(apostaAzul.includes(c)) return true;
+if(apostaPendente.includes(c)) return true;
+return false;
+}
+function processarAzul(n){
+let col=colunaDe(n);
+if(pausadoEsperandoProximo){
+  if(ehPar(n) && MAPA_AZUL[n]){
+    gatilhoAtual=n; gatilhosPorLinha.push(n); numeroTravado=n;
+    apostaPendente=[...MAPA_AZUL[n]]; apostaDaLinha=[...MAPA_AZUL[n]]; errosPendente=0;
+    pausadoEsperandoProximo=false; esperandoNovoGatilho=false;
+    resultadosAzul.push(''); apostaDeCada.push('');
+  } else {
+    resultadosAzul.push(''); apostaDeCada.push('');
   }
-  return lista;
+  salvarAzul(); return '';
 }
-// Contrário dos 3 PRIMEIROS - apertado por dúzia - ex: 5,10,34 -> 3,9,26,27,29,30,32,33
-function calcularAlvos(ciclo3){
-  let porDz={};
-  ciclo3.forEach(u=>{
-    if(u===0) return;
-    let dz = u<=12 ? 1 : u<=24 ? 2 : 3;
-    if(!porDz[dz]) porDz[dz]=[];
-    porDz[dz].push(u);
-  });
-  let lista=[];
-  Object.keys(porDz).forEach(dzStr=>{
-    let dz=parseInt(dzStr);
-    let inicio = dz===1 ? 1 : dz===2 ? 13 : 25;
-    let fim = inicio+11;
-    let numsDz=[];
-    for(let n=inicio;n<=fim;n++) numsDz.push(n);
-    porDz[dz].forEach(u=>{
-      let col = colunaDe(u);
-      let ruaInicio = Math.floor((u-1)/3)*3+1;
-      let rua = [ruaInicio, ruaInicio+1, ruaInicio+2];
-      numsDz = numsDz.filter(n=>{ if(colunaDe(n)===col) return false; if(rua.includes(n)) return false; return true; });
-    });
-    lista = lista.concat(numsDz);
-  });
-  return lista.sort((a,b)=>a-b);
+if((trioAtualTemAcerto() || fechandoAposZero) && apostaAzul.length===0 && apostaPendente.length===0){
+  if(ultimaAposta.length>0 && col!==0){
+    let resultado=ultimaAposta.includes(col)?'CERTO':'ERRO';
+    resultadosAzul.push(resultado);
+    apostaDeCada.push(ultimaAposta.join('/'));
+    if((getNumerosMarcados().length+1)%3===0){ ultimaAposta=[]; esperarProximoConjunto=false; fechandoAposZero=false; }
+    salvarAzul(); return resultado;
+  }
+  if(n===0){
+    resultadosAzul.push('ERRO');
+    apostaDeCada.push(ultimaAposta.length>0?ultimaAposta.join('/'):'');
+    if((getNumerosMarcados().length+1)%3===0){ ultimaAposta=[]; esperarProximoConjunto=false; fechandoAposZero=false; }
+    salvarAzul(); return 'ERRO';
+  }
+  resultadosAzul.push('');
+  apostaDeCada.push('');
+  salvarAzul(); return '';
 }
-function ehParaJogar(n){if(alvos.length===0) return false;return alvos.includes(n);}
+if(esperandoNovoGatilho && apostaAzul.length===0 && apostaPendente.length===0){
+  if(ehPar(n) && MAPA_AZUL[n]){
+    gatilhoAtual=n; gatilhosPorLinha.push(n); numeroTravado=n;
+    apostaPendente=[...MAPA_AZUL[n]]; apostaDaLinha=[...MAPA_AZUL[n]]; errosPendente=0; esperandoNovoGatilho=false;
+    resultadosAzul.push(''); apostaDeCada.push('');
+  } else {
+    resultadosAzul.push(''); apostaDeCada.push('');
+  }
+  salvarAzul(); return '';
+}
+if(apostaAzul.length>0){
+  let apostaAnterior=[...apostaAzul];
+  let resultado=(col!==0 && apostaAzul.includes(col))?'CERTO':'ERRO';
+  resultadosAzul.push(resultado);
+  apostaDeCada.push(apostaAnterior.join('/'));
+  if(resultado==='CERTO'){
+    ultimaAposta=[...apostaAnterior];
+    apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
+    let totalMarcadosApos = getNumerosMarcados().length + 1;
+    esperarProximoConjunto = (totalMarcadosApos%3!==0);
+    if(!esperarProximoConjunto) ultimaAposta=[];
+  } else {
+    apostaAzul=[...apostaAnterior]; esperarProximoConjunto=false;
+  }
+  salvarAzul(); return resultado;
+}
+if(apostaPendente.length>0){
+  if(col!==0 && apostaPendente.includes(col)){
+    resultadosAzul.push('CERTO');
+    apostaDeCada.push(apostaPendente.join('/'));
+    ultimaAposta=[...apostaPendente];
+    apostaPendente=[]; errosPendente=0; numeroTravado=null;
+    let totalMarcadosApos = getNumerosMarcados().length + 1;
+    esperarProximoConjunto = (totalMarcadosApos%3!==0);
+    if(!esperarProximoConjunto) ultimaAposta=[];
+    salvarAzul(); return 'CERTO';
+  } else {
+    resultadosAzul.push('ERRO');
+    apostaDeCada.push(apostaPendente.join('/'));
+    apostaAzul=[...apostaPendente];
+    apostaPendente=[]; errosPendente=1; esperarProximoConjunto=false;
+    salvarAzul(); return 'ERRO';
+  }
+}
+if(esperarProximoConjunto && !fechandoAposZero){
+  resultadosAzul.push('');
+  apostaDeCada.push('');
+  salvarAzul(); return '';
+}
+if(ehPar(n) && MAPA_AZUL[n]){
+  if(gatilhosPorLinha.length===0 || getNumerosMarcados().length%9===0){
+    if(getNumerosMarcados().length>0 && getNumerosMarcados().length%9===0 && gatilhosPorLinha.length>0){
+    } else {
+      gatilhoAtual=n; gatilhosPorLinha.push(n);
+    }
+  }
+  apostaPendente=[...MAPA_AZUL[n]];
+  apostaDaLinha=[...MAPA_AZUL[n]];
+  numeroTravado=n;
+  errosPendente=0;
+  resultadosAzul.push('');
+  apostaDeCada.push('');
+} else {
+  resultadosAzul.push('');
+  apostaDeCada.push('');
+}
+salvarAzul(); return '';
+}
+function historicoDoNumero(n){
+  if(n===undefined || n===null) return [];
+  let cols = MAPA_AZUL[n];
+  if(!cols) return [];
+  let res=[];
+  for(let i=0;i<histClique.length-1;i++){
+    if(histClique[i]===n){
+      let prox = histClique[i+1];
+      let colProx = colunaDe(prox);
+      let acertou = (colProx!==0 && cols.includes(colProx));
+      res.push({prox, acertou});
+    }
+  }
+  return res;
+}
+function agruparPorCol(){
+let g={'1/2':[],'1/3':[],'2/3':[]};
+histClique.forEach((n,i)=>{ let chave=apostaDeCada[i]||''; if(!chave) return; if(!g[chave]) g[chave]=[]; g[chave].push({n,r:resultadosAzul[i]||'',idx:i}); });
+return g; }
+const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
+const PISTA_BOTTOM=[8,30,11,36,13,27,6,34,17,25,2,21,4,19,15];
+const PISTA_ESQ=[10,23];
+const PISTA_DIR=[26];
+const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
+let setorAtivo=null;
+function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
+const RODA_SEM_ZERO = [32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+let amarelosCongelados = [];
+let laranjasFixos = [];
+let ultimoCongelado = null;
+function salvarAmarelo(){ localStorage.setItem('amarelosCongelados_V2', JSON.stringify([])); localStorage.setItem('laranjasFixos_V2', JSON.stringify([])); }
+function vizinhosRoda(n){ return []; }
+function restoRoda(n){ return []; }
+function classeAmareloVizinho(n){ return ''; }
+function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
+function montarPista(){
+let top=document.getElementById('pistaTop');top.innerHTML='';PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
+let bot=document.getElementById('pistaBottom');bot.innerHTML='';PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
+let esq=document.getElementById('pistaEsq');esq.innerHTML='';PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n)));
+let dir=document.getElementById('pistaDir');dir.innerHTML='';PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n)));
+if(setorAtivo){ document.querySelectorAll('.pista-setor').forEach(el=>{ if(el.dataset.setor===setorAtivo) el.classList.add('ativo'); }); } }
+function clicarSetor(setor,el){ setorAtivo=setorAtivo===setor?null:setor; document.querySelectorAll('.pista-setor').forEach(d=>d.classList.remove('ativo')); if(setorAtivo){ if(el) el.classList.add('ativo'); } montarPista(); render(); }
+function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').classList.add('aberto'); }
+function fecharPista(){ document.getElementById('pistaOverlay').classList.remove('aberto'); }
+function fecharPistaEAplicar(){ fecharPista(); render(); }
+let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
+let undoStack=[];
+function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,numeroTravado,amarelosCongelados:[],laranjasFixos:[],ultimoCongelado,esperarProximoConjunto,ultimaAposta:[...ultimaAposta],fechandoAposZero,esperandoNovoGatilho,pausadoEsperandoProximo,gatilhosPorLinha:[...gatilhosPorLinha],gatilhoAtual,apostaDaLinha:[...apostaDaLinha]})); if(undoStack.length>100) undoStack.shift(); }
 function render(){
-  let esq=histClique.map((n,i)=>({n,r:resultados[i]||''})).reverse().slice(0,10);
-  document.getElementById('colEsq').innerHTML=esq.length?esq.map(o=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+(o.r==='CERTO'?'<span class="marca c">✓</span>':o.r==='ERRO'?'<span class="marca x">✕</span>':'')+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
-  let jb=document.getElementById('jogarBox');let ht=document.getElementById('histTopo');
-  if(alvos.length>0){jb.innerHTML='<div class="jogar-num">🎯</div><div class="jogar-col">JOGAR<br>'+alvos.length+' NÚMEROS</div>';ht.innerHTML='<div class="hist-topo-titulo">CICLO ('+ciclo.join(', ')+') - PISCANDO TUDO JUNTO</div><div class="hist-topo-chips">'+alvos.map(n=>'<span class="hist-chip certo">'+n+'</span>').join('')+'</div>';}
-  else if(ciclo.length===0){jb.innerHTML='<div class="jogar-sem">DIGITE O 1º NÚMERO<br>DO CICLO DE 3</div>';ht.innerHTML='';}
-  else {jb.innerHTML='<div class="jogar-num">('+ciclo.join(', ')+')</div><div class="jogar-col">FALTA '+(3-ciclo.length)+'</div>';ht.innerHTML='<div class="hist-topo-titulo">CICLO: '+ciclo.join(', ')+' - FALTA '+(3-ciclo.length)+' PRA PISCAR</div>';}
-  let grid=document.getElementById('gridMesa');grid.innerHTML='';
-  let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-  let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-  linhas.forEach(linha=>{linha.forEach(n=>{let d=document.createElement('div');d.className='cell-mesa '+cor(n)+(ehParaJogar(n)?' piscar-verde':'');d.onclick=()=>pick(n);d.innerHTML='<span>'+n+'</span>';grid.appendChild(d);});let t2=document.createElement('div');t2.className='cell-mesa to1';t2.innerText='2 to 1';grid.appendChild(t2);});
+let crono=[...histClique];let marcas=calcularMarcas(crono);
+let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
+document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+let jogarBox=document.getElementById('jogarBox');
+let histTopo=document.getElementById('histTopo');
+let t=getTentativaAtual();
+let jaAcertouTrio=trioAtualTemAcerto();
+let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PAUSADO - ESPERA PRÓXIMO NÚMERO</span>':esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(esperarProximoConjunto||jaAcertouTrio||fechandoAposZero)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(apostaPendente.length>0?'<span class="tentativa-badge t1">1ª - VERDE</span>':t===1?'<span class="tentativa-badge t1">1ª - VERDE</span>':t===2?'<span class="tentativa-badge t2">2ª - AMARELO</span>':'<span class="tentativa-badge t3">3ª - VERMELHO</span>');
+if(numeroTravado===null){
+  jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
+  histTopo.innerHTML='';
+} else {
+  let cols = MAPA_AZUL[numeroTravado] ? 'COL '+MAPA_AZUL[numeroTravado].join('/') : ((apostaAzul.length>0||apostaPendente.length>0) ? 'COL '+(apostaAzul.length>0?apostaAzul.join('/'):apostaPendente.join('/')) : 'COL -');
+  jogarBox.innerHTML='<div class="jogar-num">('+numeroTravado+')</div><div class="jogar-col"><b>'+cols+'</b></div>';
+  let h = historicoDoNumero(numeroTravado);
+  if(h.length===0){
+    histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ('+numeroTravado+') - '+badge+'</div><div class="hist-topo-vazio">Sem histórico do '+numeroTravado+' ainda</div>';
+  } else {
+    let certos = h.filter(x=>x.acertou).length;
+    let erros = h.length - certos;
+    let chips = h.slice(-5).reverse().map(x=>'<span class="hist-chip '+(x.acertou?'certo':'erro')+'">'+x.prox+(x.acertou?' ✓':' ✕')+'</span>').join('');
+    histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ('+numeroTravado+') - '+certos+'✓ '+erros+'✕ - '+badge+'</div><div class="hist-topo-chips">'+chips+'</div>';
+  }
+}
+document.getElementById('histQtd').innerText=histClique.length+' números';
+let grid=document.getElementById('gridMesa');grid.innerHTML='';
+let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+let colDasLinhas=[3,2,1];
+let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if((apostaAzul.includes(colDasLinhas[idxLinha])||apostaPendente.includes(colDasLinhas[idxLinha])) && !esperarProximoConjunto && !jaAcertouTrio && !fechandoAposZero && !esperandoNovoGatilho && !pausadoEsperandoProximo) t2.classList.add(classePiscar()); t2.innerText='2 to 1'; grid.appendChild(t2); });
+if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
-  undoStack.push(JSON.stringify({histClique:[...histClique],ciclo:[...ciclo],alvos:[...alvos],resultados:[...resultados]}));
-  // ACERTOU -> PARA e zera, próximo número começa novo ciclo
-  if(alvos.length>0 && alvos.includes(n)){
-    resultados.push('CERTO');histClique.push(n);
-    ciclo=[];alvos=[];
-    salvar();render();return;
+  salvarSnapshot();
+  let tinhaApostaAntes = (apostaAzul.length>0 || apostaPendente.length>0);
+  let apostaAntesDoZero = apostaAzul.length>0 ? [...apostaAzul] : (apostaPendente.length>0 ? [...apostaPendente] : []);
+  ultimoCongelado = n;
+  let res = processarAzul(n);
+  histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+  if(res==='CERTO'){ mostrarSanta(); }
+  if(n===0 && tinhaApostaAntes && !pausadoEsperandoProximo){
+    ultimaAposta = [...apostaAntesDoZero];
+    apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
+    let totalMarcados = getNumerosMarcados().length;
+    if(totalMarcados%3!==0){ esperarProximoConjunto=true; fechandoAposZero=true; }
+    else { esperarProximoConjunto=false; fechandoAposZero=false; ultimaAposta=[]; }
+    salvarAzul();
   }
-  // ERROU MAS JÁ ESTÁ PISCANDO -> NÃO PARA, ACUMULA O CONTRÁRIO DO NOVO NÚMERO JUNTO
-  // Ex: já piscando 3,9,26... + saiu 8 -> soma contrário do 8 (1,3,4,6,10,12) junto
-  if(alvos.length>0 && !alvos.includes(n)){
-    resultados.push(n===0?'':'ERRO');histClique.push(n);
-    if(n!==0){
-      ciclo.push(n);
-      let novo = contrarioDeUm(n);
-      novo.forEach(x=>{ if(!alvos.includes(x)) alvos.push(x); });
-      alvos.sort((a,b)=>a-b);
+  let marcadosApos = getNumerosMarcados();
+  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%3===0 && marcadosApos.length%9!==0){
+    if(apostaAzul.length===0 && apostaPendente.length===0 && !esperandoNovoGatilho && !pausadoEsperandoProximo){
+      let apostaRestaurar = apostaDaLinha.length>0 ? [...apostaDaLinha] : [];
+      if(apostaRestaurar.length===0){
+        let lastStr = apostaDeCada[marcadosApos[marcadosApos.length-1].idx] || '';
+        if(lastStr) apostaRestaurar = lastStr.split('/').map(Number);
+      }
+      if(apostaRestaurar.length>0){
+        apostaAzul=[...apostaRestaurar]; apostaPendente=[]; esperarProximoConjunto=false; fechandoAposZero=false; ultimaAposta=[];
+        salvarAzul();
+      }
     }
-    salvar();render();return;
   }
-  // MONTANDO OS 3 PRIMEIROS
-  resultados.push('');histClique.push(n);
-  if(n!==0){ciclo.push(n);if(ciclo.length===3){alvos=calcularAlvos(ciclo);}}
-  salvar();render();
+  if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%9===0 && marcadosApos.length%3===0){
+    if(apostaAzul.length===0 && apostaPendente.length===0){
+      pausadoEsperandoProximo=true; esperandoNovoGatilho=false; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; numeroTravado=null; apostaDaLinha=[];
+      salvarAzul();
+    }
+  }
+  if((esperarProximoConjunto || fechandoAposZero) && getNumerosMarcados().length%3===0 && !pausadoEsperandoProximo && !esperandoNovoGatilho){ esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; salvarAzul(); }
+  render();
 }
-function removerUltimo(){if(undoStack.length===0)return;let s=JSON.parse(undoStack.pop());histClique=[...s.histClique];ciclo=[...s.ciclo];alvos=[...s.alvos];resultados=[...s.resultados];salvar();render();}
-function limparTudo(){if(!confirm('Zerar TUDO e começar do zero?'))return;histClique=[];ciclo=[];alvos=[];resultados=[];undoStack=[];salvar();render();}
-render();
+function removerUltimo(){
+if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul=[]; apostaPendente=[]; errosPendente=0; salvarAzul(); }
+else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; numeroTravado=s.numeroTravado; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=s.ultimoCongelado; esperarProximoConjunto=!!s.esperarProximoConjunto; ultimaAposta=[...(s.ultimaAposta||[])]; fechandoAposZero=!!s.fechandoAposZero; esperandoNovoGatilho=!!s.esperandoNovoGatilho; pausadoEsperandoProximo=!!s.pausadoEsperandoProximo; gatilhosPorLinha=[...(s.gatilhosPorLinha||[])]; gatilhoAtual=s.gatilhoAtual; apostaDaLinha=[...(s.apostaDaLinha||[])]; salvarAzul(); salvarAmarelo(); }
+localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; esperandoNovoGatilho=false; pausadoEsperandoProximo=false; gatilhosPorLinha=[]; gatilhoAtual=null; apostaDaLinha=[]; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('amarelosCongelados'); localStorage.removeItem('laranjasFixos'); localStorage.removeItem('azuisFixos'); localStorage.removeItem('amarelosCongelados_V2'); localStorage.removeItem('laranjasFixos_V2'); render(); }
+render(); montarPista();
 </script>
 </body>
 </html>
