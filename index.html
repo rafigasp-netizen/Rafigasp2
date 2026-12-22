@@ -340,32 +340,6 @@ if(trio===1) return 'piscar-verde';
 if(trio===2) return 'piscar-amarelo';
 return 'piscar-vermelho';
 }
-function montarHistPrimeiroDeCadaConjuntoHTML(){
-let primeiros=getPrimeiros();
-if(primeiros.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar.</div>';
-let primeirosDeConj=[];
-for(let i=0;i<primeiros.length;i+=3){ primeirosDeConj.push(primeiros[i]); }
-let grupos=[];
-for(let i=0;i<primeirosDeConj.length;i+=3){ grupos.push(primeirosDeConj.slice(i,i+3)); }
-let gruposFechados=grupos.filter(g=>g.length===3);
-let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
-let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
-let gruposOrdem=[...grupos].reverse();
-let segundoAtualTemAcerto = (gruposOrdem[0] && gruposOrdem[0].length<3 && gruposOrdem[0].some(x=>x.r==='CERTO'));
-let piscaAtual=segundoAtualTemAcerto?'':classePiscar();
-let gruposHtml=gruposOrdem.map((g,idx)=>{
-let ehAtual=idx===0 && g.length<3;
-let classe=ehAtual?' atual':'';
-let piscaClasse=ehAtual?(' '+piscaAtual):'';
-let gInvertido=[...g].reverse();
-let bolas=gInvertido.map(o=>{
-let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
-return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
-}).join('');
-return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
-}).join('');
-return '<div style="background:#111;border:2px solid #D4AF37;border-radius:12px;padding:12px"><b>⭐ HISTÓRICO 1º DE CADA CONJUNTO - Só o 1º de cada trio de 3</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
-}
 function montarHistPrimeiraTentativaHTML(){
 let marcados=getNumerosMarcados();
 if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar.</div>';
@@ -376,15 +350,17 @@ let gruposFechados=grupos.filter(g=>g.length===3);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
+let piscaAtual=classePiscar();
 let gruposHtml=gruposOrdem.map((g,idx)=>{
 let ehAtual=idx===0 && g.length<3;
 let classe=ehAtual?' atual':'';
+let piscaClasse=ehAtual?(' '+piscaAtual):'';
 let gInvertido=[...g].reverse();
 let bolas=gInvertido.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="grupo3'+classe+'">'+bolas+'</div>';
+return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
 }).join('');
 return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
@@ -456,7 +432,7 @@ html+='</div>';
 return html;
 }
 function montarDiagHTML(){
-return montarHistPrimeiroDeCadaConjuntoHTML()+'<div style="height:12px"></div>'+montarHistPrimeiraTentativaHTML()+'<div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="height:8px"></div>'+montarPieMarcadosHTML()+'</div>';
+return montarHistPrimeiraTentativaHTML()+'<div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="height:8px"></div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
