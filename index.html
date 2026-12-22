@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - GATILHO 20 APARECE NA HORA</title>
+<title>RAFIGASP2 - 5 E 1 VAO AGORA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -310,9 +310,17 @@ function trioEmAndamento(){
 let marcados=getNumerosMarcados();
 return marcados.length>0 && marcados.length%3!==0;
 }
+function temGatilhoPendente(){
+let marcados=getNumerosMarcados();
+let linhasCompletas=Math.ceil(marcados.length/9);
+return gatilhosPorLinha.length > linhasCompletas;
+}
 function linhaFechadaPrecisaGatilho(){
 let marcados=getNumerosMarcados();
-return marcados.length>0 && marcados.length%9===0;
+if(marcados.length===0) return false;
+if(marcados.length%9!==0) return false;
+if(temGatilhoPendente()) return false;
+return true;
 }
 function getTentativaAtual(){
 let marcados=getNumerosMarcados();
@@ -409,7 +417,7 @@ function montarPieMarcadosHTML(){
 let marcados=getNumerosMarcados();
 let linhas9=[];
 for(let i=0;i<marcados.length;i+=9){ linhas9.push(marcados.slice(i,i+9)); }
-let temLinhaPendente = gatilhosPorLinha.length > linhas9.length;
+let temLinhaPendente = temGatilhoPendente();
 if(marcados.length===0 && !temLinhaPendente) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
 let linhasOrdem=[...linhas9].reverse();
 let html='<div class="linhas9">';
@@ -483,7 +491,7 @@ let apostaDaLinha = JSON.parse(localStorage.getItem('apostaDaLinha')||'[]');
 function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('esperarProximoConjunto', esperarProximoConjunto?'1':'0'); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('fechandoAposZero', fechandoAposZero?'1':'0'); localStorage.setItem('esperandoNovoGatilho', esperandoNovoGatilho?'1':'0'); localStorage.setItem('pausadoEsperandoProximo', pausadoEsperandoProximo?'1':'0'); localStorage.setItem('gatilhosPorLinha', JSON.stringify(gatilhosPorLinha)); localStorage.setItem('gatilhoAtual', gatilhoAtual===null?'':String(gatilhoAtual)); localStorage.setItem('apostaDaLinha', JSON.stringify(apostaDaLinha)); }
 function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
 function ehColunaParaJogar(n){
-if(pausadoEsperandoProximo) return false;
+if(pausadoEsperandoProximo && numeroTravado===null) return false;
 if(esperarProximoConjunto) return false;
 if(trioEmAndamento()) return false;
 if(conjuntoAtualTemAcerto()) return false;
@@ -495,10 +503,15 @@ if(linhaFechadaPrecisaGatilho() && !pausadoEsperandoProximo) return false;
 let c=colunaDe(n); if(c===0) return false;
 if(apostaAzul.includes(c)) return true;
 if(apostaPendente.includes(c)) return true;
+if(numeroTravado!==null && MAPA_AZUL[numeroTravado] && MAPA_AZUL[numeroTravado].includes(c)) return true;
 return false;
 }
 function processarAzul(n){
 let col=colunaDe(n);
+if(pausadoEsperandoProximo && numeroTravado!==null && MAPA_AZUL[numeroTravado] && temGatilhoPendente()){
+  apostaPendente=[...MAPA_AZUL[numeroTravado]]; apostaDaLinha=[...MAPA_AZUL[numeroTravado]];
+  pausadoEsperandoProximo=false; esperandoNovoGatilho=false;
+}
 if(linhaFechadaPrecisaGatilho() && !pausadoEsperandoProximo){
   pausadoEsperandoProximo=true; apostaAzul=[]; apostaPendente=[]; numeroTravado=null; apostaDaLinha=[]; ultimaAposta=[]; esperarProximoConjunto=false; fechandoAposZero=false;
 }
@@ -574,6 +587,15 @@ if(apostaPendente.length>0){
     apostaPendente=[]; errosPendente=1; esperarProximoConjunto=false;
     salvarAzul(); return 'ERRO';
   }
+}
+if(numeroTravado!==null && MAPA_AZUL[numeroTravado]){
+  let ap=MAPA_AZUL[numeroTravado];
+  let resultado=(col!==0 && ap.includes(col))?'CERTO':'ERRO';
+  resultadosAzul.push(resultado);
+  apostaDeCada.push(ap.join('/'));
+  if(resultado==='CERTO'){ ultimaAposta=[...ap]; numeroTravado=null; let t=getNumerosMarcados().length+1; esperarProximoConjunto=(t%3!==0); if(!esperarProximoConjunto) ultimaAposta=[]; }
+  else { apostaAzul=[...ap]; }
+  salvarAzul(); return resultado;
 }
 if(esperarProximoConjunto && !fechandoAposZero){
   resultadosAzul.push('');
