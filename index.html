@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - VERDE AMARELO VERMELHO NO CONJUNTO</title>
+<title>RAFIGASP2 - PISCA NO 17-28</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -170,6 +170,9 @@ body{touch-action:pan-x pan-y}
 .tentativa-badge.pausa{background:#FF9800;color:#000}
 .grupo3{display:flex;gap:4px;background:#222;border:1px solid #444;border-radius:20px;padding:3px}
 .grupo3.atual{border:2px solid #00E5FF !important;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.grupo3.piscar-verde{border:3px solid #00FF00 !important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.5);animation:piscarVerde 0.8s infinite}
+.grupo3.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);animation:piscarAmarelo 0.8s infinite}
+.grupo3.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 </style>
 </head>
 <body>
@@ -278,16 +281,20 @@ if(pos===0) return 1;
 if(pos===1) return 2;
 return 3;
 }
+function getTrioDoConjunto(){
+let marcados=getNumerosMarcados();
+let trioIndex=Math.floor(marcados.length/3)%3;
+return trioIndex+1;
+}
 function classePiscar(){
 if(pausadoEsperandoProximo) return '';
 if(esperandoNovoGatilho) return '';
 if(trioAtualTemAcerto()) return '';
 if(fechandoAposZero) return '';
 if(esperarProximoConjunto) return '';
-let t=getTentativaAtual();
-if(apostaPendente.length>0 && apostaAzul.length===0) return 'piscar-verde';
-if(t===1) return 'piscar-verde';
-if(t===2) return 'piscar-amarelo';
+let trio=getTrioDoConjunto();
+if(trio===1) return 'piscar-verde';
+if(trio===2) return 'piscar-amarelo';
 return 'piscar-vermelho';
 }
 function montarHistPrimeiraTentativaHTML(){
@@ -301,16 +308,19 @@ let gruposFechados=grupos.filter(g=>g.length===3);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
+let piscaAtual=classePiscar();
 let gruposHtml=gruposOrdem.map((g,idx)=>{
 let ehAtual=idx===0 && g.length<3;
 let classe=ehAtual?' atual':'';
-let bolas=g.map(o=>{
+let piscaClasse=ehAtual?(' '+piscaAtual):'';
+let gInvertido=[...g].reverse();
+let bolas=gInvertido.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="grupo3'+classe+'">'+bolas+'</div>';
+return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
 }).join('');
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados - cada conjunto vale 1, se der 3 erros no trio conta 1 erro</span><div style="color:#888;font-size:11px;margin:6px 0">Conjunto começa piscando VERDE, se acertar para de piscar, se errar espera próxima e pisca AMARELO, se errar de novo pisca VERMELHO. Mais novo sempre na frente.</div><div class="linha9-pares">'+gruposHtml+'</div></div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados - cada conjunto vale 1, se der 3 erros no trio conta 1 erro</span><div style="color:#888;font-size:11px;margin:6px 0">O conjunto atual [17, 28] é que pisca: 1º trio VERDE, 2º trio AMARELO, 3º trio VERMELHO. Se acertar para de piscar. Mais novo sempre na frente.</div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
 function montarPieHTML(){
 let blocos=[];
@@ -380,7 +390,7 @@ html+='</div>';
 return html;
 }
 function montarDiagHTML(){
-return montarHistPrimeiraTentativaHTML()+'<div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: (2) [2 5 8] [3 6 9] - mais novo sempre na frente, trio e numero - ultimo foi 3 fica [3 2] - conjunto começa VERDE, acertou para de piscar, errou AMARELO, errou de novo VERMELHO - fechou 3 trios TRAVA, PAUSA e espera próximo número. Ex: saiu 30 vira (30) e manda COL 1/3</div>'+montarPieMarcadosHTML()+'</div>';
+return montarHistPrimeiraTentativaHTML()+'<div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: (2) [2 5 8] [3 6 9] - mais novo sempre na frente, trio e numero - ultimo foi 3 fica [3 2] - pisca por TRIO: 1º VERDE, 2º AMARELO só no 1º número do 2º conjunto, 3º VERMELHO - fechou 3 trios TRAVA, PAUSA e espera próximo número. Ex: saiu 30 vira (30) e manda COL 1/3</div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
@@ -584,9 +594,9 @@ let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
 let jogarBox=document.getElementById('jogarBox');
 let histTopo=document.getElementById('histTopo');
-let t=getTentativaAtual();
+let trio=getTrioDoConjunto();
 let jaAcertouTrio=trioAtualTemAcerto();
-let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PAUSADO - ESPERA PRÓXIMO NÚMERO</span>':esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(esperarProximoConjunto||jaAcertouTrio||fechandoAposZero)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(apostaPendente.length>0?'<span class="tentativa-badge t1">1ª - VERDE</span>':t===1?'<span class="tentativa-badge t1">1ª - VERDE</span>':t===2?'<span class="tentativa-badge t2">2ª - AMARELO</span>':'<span class="tentativa-badge t3">3ª - VERMELHO</span>');
+let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PAUSADO - ESPERA PRÓXIMO NÚMERO</span>':esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(esperarProximoConjunto||jaAcertouTrio||fechandoAposZero)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(trio===1?'<span class="tentativa-badge t1">1º TRIO - VERDE</span>':trio===2?'<span class="tentativa-badge t2">2º TRIO - AMARELO</span>':'<span class="tentativa-badge t3">3º TRIO - VERMELHO</span>');
 if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
