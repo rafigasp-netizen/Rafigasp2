@@ -482,8 +482,6 @@ function limparGatilhosSobrando(){
   for(let i=0;i<histClique.length;i++){ if((apostaDeCada[i]||'')!=='' && (resultadosAzul[i]==='CERTO'||resultadosAzul[i]==='ERRO')) marcadosCount++; }
   let linhas = Math.ceil(marcadosCount/9);
   if(gatilhosPorLinha.length > linhas){ gatilhosPorLinha = gatilhosPorLinha.slice(0, linhas); }
-  if(marcadosCount%9===0 && gatilhoPendenteAtual!==null){
-  }
 }
 function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
 function ehColunaParaJogar(n){
@@ -503,7 +501,7 @@ return false;
 }
 function processarAzul(n){
 let col=colunaDe(n);
-if(linhaFechadaPrecisaGatilho() && !pausadoEsperandoProximo){
+if(linhaFechadaPrecisaGatilho() && !pausadoEsperandoProximo && apostaPendente.length===0 && gatilhoPendenteAtual===null){
   pausadoEsperandoProximo=true; apostaAzul=[]; apostaPendente=[]; numeroTravado=null; apostaDaLinha=[]; ultimaAposta=[]; esperarProximoConjunto=false; fechandoAposZero=false; gatilhoPendenteAtual=null;
 }
 if(pausadoEsperandoProximo){
