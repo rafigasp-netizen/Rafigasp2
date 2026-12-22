@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - GATILHO 20 NAO APAGA MAIS</title>
+<title>RAFIGASP2 - GATILHO 20 APARECE NA HORA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -407,14 +407,19 @@ return html;
 }
 function montarPieMarcadosHTML(){
 let marcados=getNumerosMarcados();
-if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
 let linhas9=[];
 for(let i=0;i<marcados.length;i+=9){ linhas9.push(marcados.slice(i,i+9)); }
+let temLinhaPendente = gatilhosPorLinha.length > linhas9.length;
+if(marcados.length===0 && !temLinhaPendente) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
 let linhasOrdem=[...linhas9].reverse();
 let html='<div class="linhas9">';
+if(temLinhaPendente){
+  let gPendente=gatilhosPorLinha[gatilhosPorLinha.length-1];
+  html+='<div class="linha9 atual"><div class="linha9-pares"><div class="bola-gatilho">('+gPendente+')</div><span style="color:#888;font-size:11px">Esperando 1º número...</span></div></div>';
+}
 linhasOrdem.forEach((linha9, idxLinha)=>{
 let travada=linha9.length===9;
-let ehAtual=idxLinha===0 && !travada;
+let ehAtual=idxLinha===0 && !travada && !temLinhaPendente;
 let classe=travada?' travada':(ehAtual?' atual':'');
 let trios=[];
 for(let i=0;i<linha9.length;i+=3){ trios.push(linha9.slice(i,i+3)); }
@@ -424,7 +429,7 @@ let travadoTrio=trio.length===3;
 let trioMostra=[...trio].reverse();
 let bolas=trioMostra.map((o)=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
-let ehNovo=(idxLinha===0 && o.idx===marcados[marcados.length-1].idx);
+let ehNovo=(idxLinha===0 && !temLinhaPendente && o.idx===marcados[marcados.length-1].idx);
 return '<div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div>';
 }).join('');
 return '<div class="par-num'+(travadoTrio?' travado':'')+'">'+bolas+'</div>';
