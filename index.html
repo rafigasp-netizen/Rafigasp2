@@ -351,13 +351,17 @@ let gruposFechados=grupos.filter(g=>g.length===3);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
-let gruposHtml=gruposOrdem.map((g)=>{
+let piscaAtual=classePiscar();
+let gruposHtml=gruposOrdem.map((g,idx)=>{
+let ehAtual=idx===0 && g.length<3;
+let classe=ehAtual?' atual':'';
+let piscaClasse=ehAtual?(' '+piscaAtual):'';
 let gInvertido=[...g].reverse();
 let bolas=gInvertido.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="grupo3">'+bolas+'</div>';
+return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
 }).join('');
 return '<div style="background:#111;border:2px solid #D4AF37;border-radius:12px;padding:12px"><b>⭐ HISTÓRICO 1º DE CADA CONJUNTO - Só o 1º de cada trio de 3</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
@@ -371,17 +375,15 @@ let gruposFechados=grupos.filter(g=>g.length===3);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
-let piscaAtual=classePiscar();
 let gruposHtml=gruposOrdem.map((g,idx)=>{
 let ehAtual=idx===0 && g.length<3;
 let classe=ehAtual?' atual':'';
-let piscaClasse=ehAtual?(' '+piscaAtual):'';
 let gInvertido=[...g].reverse();
 let bolas=gInvertido.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
+return '<div class="grupo3'+classe+'">'+bolas+'</div>';
 }).join('');
 return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
