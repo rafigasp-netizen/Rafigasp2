@@ -421,7 +421,7 @@ return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px soli
 }
 function montarMomentoJogarHTML(){
 let lista=getListaHisto4();
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - CORRIGIDO V2</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - CORRIGIDO V3</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let blocos9=[];
 for(let i=0;i<lista.length;i+=9){ blocos9.push(lista.slice(i,i+9)); }
 let blocosOrdem=[...blocos9].reverse();
@@ -432,7 +432,7 @@ let azulHtml=azul.map(o=>{ let marca=o.r==='CERTO'?'<span class="marca9 c">✓</
 let vermHtml=vermelho.map(o=>{ let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':''; return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - CORRIGIDO V2</b><span style="color:#888;font-size:11px"> AZUL = 3º,6º,9º do bloco (ex: 8 14 23) &nbsp;|&nbsp; VERMELHA = 2º,5º,8º (ex: 17 20 19)</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - CORRIGIDO V3</b><span style="color:#888;font-size:11px"> AZUL = 3º,6º,9º do bloco (ex: 8 14 23) &nbsp;|&nbsp; VERMELHA = 2º,5º,8º (ex: 17 20 19)</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
