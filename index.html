@@ -12,13 +12,16 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 body{touch-action:pan-x pan-y}
+body.tela-cheia-falsa{overflow:hidden}
+body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0f1a;width:100vw;height:100vh;height:100dvh;overflow:auto}
 #wrap{width:100%;height:100vh;height:100dvh;overflow:auto;-webkit-overflow-scrolling:touch}
 #app{width:100%;height:100%;min-height:100%;display:flex;flex-direction:column;padding:5px;gap:5px;transform-origin:top left;will-change:transform}
 .neve{position:fixed;top:-20px;z-index:9999;pointer-events:none;animation:cairNeve linear infinite;font-size:18px;opacity:0.9}
 @keyframes cairNeve{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0.3}}
-#neveBanco{position:fixed;left:0;right:0;bottom:0;height:0px;z-index:9997;pointer-events:none;background:linear-gradient(to top,#fff,#dfefff);border-top:3px solid #fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(255,255,255,0.6);transition:height 0.6s ease;overflow:hidden}
-#neveBanco .neve-banco-texto{position:absolute;top:6px;left:0;right:0;text-align:center;color:#333;font-size:11px;font-weight:900}
-.neve-fixa{position:fixed;z-index:9998;pointer-events:none;font-size:18px;line-height:1}
+.neve-mesa-floco{position:absolute;top:-20px;z-index:4;pointer-events:none;animation:cairNeveMesa linear forwards;font-size:18px;opacity:1}
+@keyframes cairNeveMesa{0%{top:-20px;transform:rotate(0deg);opacity:1}100%{top:calc(100% - 26px);transform:rotate(360deg);opacity:1}}
+#neveBanco{display:none !important}
+.neve-fixa{position:absolute;z-index:4;pointer-events:none;font-size:18px;line-height:1}
 .pisca-natal{position:fixed;top:0;left:0;right:0;height:6px;z-index:9998;display:flex;justify-content:space-around;pointer-events:none}
 .pisca-natal span{width:10px;height:10px;border-radius:50%;animation:piscaNatal 1s infinite alternate}
 .pisca-natal span:nth-child(1){background:#FF0000}.pisca-natal span:nth-child(2){background:#00FF00;animation-delay:0.2s}.pisca-natal span:nth-child(3){background:#FFFF00;animation-delay:0.4s}.pisca-natal span:nth-child(4){background:#00E5FF;animation-delay:0.6s}.pisca-natal span:nth-child(5){background:#FF00FF;animation-delay:0.8s}.pisca-natal span:nth-child(6){background:#FF0000;animation-delay:0.1s}.pisca-natal span:nth-child(7){background:#00FF00;animation-delay:0.3s}.pisca-natal span:nth-child(8){background:#FFFF00;animation-delay:0.5s}.pisca-natal span:nth-child(9){background:#00E5FF;animation-delay:0.7s}.pisca-natal span:nth-child(10){background:#FF00FF;animation-delay:0.9s}
@@ -187,7 +190,6 @@ body{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
-<div id="neveBanco"><div class="neve-banco-texto" id="neveBancoTexto"></div></div>
 <div class="pisca-natal"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <div id="santaOverlay"><div class="santa-confete">🎄 🎁 ⭐ 🎄 🎁 ⭐</div><div class="santa-dancando">🎅</div><div class="santa-texto">🎉 PARABÉNS JOGADOR! 🎉<br><span style="font-size:14px">VOCÊ ACERTOU! 🎄</span></div><div class="santa-confete">🎁 ⭐ 🎄 🎁 ⭐ 🎄</div></div>
 <div id="virar"><span style="font-size:60px">🎅</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR 🎄</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO 🎅</button></div>
@@ -235,17 +237,46 @@ body{touch-action:pan-x pan-y}
 <script>
 let abaHistAtual='nums';
 function mostrarSanta(){ let s=document.getElementById('santaOverlay'); s.classList.add('mostrar'); setTimeout(()=>{ s.classList.remove('mostrar'); },2500); }
-function criarNeve(){ for(let i=0;i<18;i++){ let f=document.createElement('div'); f.className='neve'; f.innerText=['❄','❄️','🎄','⭐'][Math.floor(Math.random()*4)]; f.style.left=(Math.random()*100)+'vw'; f.style.animationDuration=(4+Math.random()*5)+'s'; f.style.animationDelay=(Math.random()*5)+'s'; f.style.fontSize=(12+Math.random()*14)+'px'; document.body.appendChild(f); } }
+function criarNeve(){ for(let i=0;i<12;i++){ let f=document.createElement('div'); f.className='neve'; f.innerText=['❄','❄️','🎄','⭐'][Math.floor(Math.random()*4)]; f.style.left=(Math.random()*100)+'vw'; f.style.animationDuration=(4+Math.random()*5)+'s'; f.style.animationDelay=(Math.random()*5)+'s'; f.style.fontSize=(12+Math.random()*14)+'px'; document.body.appendChild(f); } }
 criarNeve();
+function cairNeveNaMesa(){
+let mesa=document.querySelector('.mesa'); if(!mesa) return;
+let f=document.createElement('div'); f.className='neve-mesa-floco'; f.innerText=['❄','❄️'][Math.floor(Math.random()*2)];
+f.style.left=(Math.random()*92)+'%'; f.style.animationDuration=(3+Math.random()*3)+'s';
+mesa.appendChild(f);
+}
+setInterval(()=>{ let mesa=document.querySelector('.mesa'); if(mesa && mesa.querySelectorAll('.neve-mesa-floco').length<30) cairNeveNaMesa(); },1200);
 function adicionarNeveAcumulada(){
 for(let k=0;k<6;k++){
+let mesa=document.querySelector('.mesa'); if(!mesa) return;
 let f=document.createElement('div'); f.className='neve-fixa'; f.innerText='❄️';
-f.style.left=(Math.random()*98)+'vw'; f.style.bottom=(Math.random()*20)+'px'; f.style.fontSize=(14+Math.random()*14)+'px';
-document.body.appendChild(f);
+f.style.left=(Math.random()*92)+'%'; f.style.bottom=(Math.random()*18)+'px'; f.style.fontSize=(14+Math.random()*14)+'px';
+mesa.appendChild(f);
 }
 }
-function limparNeveAcumulada(){ document.querySelectorAll('.neve-fixa').forEach(e=>e.remove()); let b=document.getElementById('neveBanco'); if(b){ b.style.height='0px'; } let t=document.getElementById('neveBancoTexto'); if(t) t.innerText=''; }
-function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
+function limparNeveAcumulada(){ document.querySelectorAll('.neve-fixa').forEach(e=>e.remove()); document.querySelectorAll('.neve-mesa-floco').forEach(e=>e.remove()); }
+function telaCheia(e){
+e&&e.stopPropagation();
+try{
+if(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement){
+if(document.exitFullscreen) document.exitFullscreen();
+else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+else if(document.mozCancelFullScreen) document.mozCancelFullScreen();
+document.body.classList.remove('tela-cheia-falsa');
+return;
+}
+let el=document.documentElement;
+let p=null;
+if(el.requestFullscreen) p=el.requestFullscreen();
+else if(el.webkitRequestFullscreen) p=el.webkitRequestFullscreen();
+else if(el.mozRequestFullScreen) p=el.mozRequestFullScreen();
+else if(el.msRequestFullscreen) p=el.msRequestFullscreen();
+if(p && p.catch){ p.catch(()=>{ document.body.classList.add('tela-cheia-falsa'); }); }
+else if(!p){ document.body.classList.toggle('tela-cheia-falsa'); }
+}catch(err){ document.body.classList.toggle('tela-cheia-falsa'); }
+}
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement) document.body.classList.remove('tela-cheia-falsa'); });
+document.addEventListener('keydown', (ev)=>{ if(ev.key==='F11'){ ev.preventDefault(); telaCheia(ev); } });
 function montarParesHTML(itens,classeNum){
 let pares=[];
 for(let i=0;i<itens.length;i+=2){ pares.push(itens.slice(i,i+2)); }
@@ -732,10 +763,6 @@ document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div cla
 let qNeve=qtdNeveMesa();
 let neveEl=document.getElementById('neveMesa');
 if(neveEl){ if(qNeve===0){ neveEl.innerHTML=''; } else { neveEl.innerHTML='<div class="neve-pilha">'+'❄️'.repeat(Math.min(qNeve,20))+'</div><div class="neve-texto">❄️ NEVE: '+qNeve+' erro(s) sem acertar - quando acertar limpa tudo</div>'; } }
-let banco=document.getElementById('neveBanco');
-let bancoTexto=document.getElementById('neveBancoTexto');
-if(banco){ banco.style.height=Math.min(qNeve*12,120)+'px'; }
-if(bancoTexto){ bancoTexto.innerText=qNeve===0?'':'❄️ NEVE ACUMULADA: '+qNeve+' erro(s) - quando acertar limpa tudo'; }
 let jogarBox=document.getElementById('jogarBox');
 let histTopo=document.getElementById('histTopo');
 let trio=getTrioDoConjunto();
