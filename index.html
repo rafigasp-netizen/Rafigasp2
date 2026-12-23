@@ -173,6 +173,9 @@ body{touch-action:pan-x pan-y}
 .grupo3.piscar-verde{border:3px solid #00FF00 !important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.5);animation:piscarVerde 0.8s infinite}
 .grupo3.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);animation:piscarAmarelo 0.8s infinite}
 .grupo3.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
+.histo-bloco.piscar-verde{border:3px solid #00FF00 !important;box-shadow:0 0 16px #00FF00;animation:piscarVerde 0.8s infinite}
+.histo-bloco.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 16px #FFFF00;animation:piscarAmarelo 0.8s infinite}
+.histo-bloco.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 16px #FF0000;animation:piscarVermelho 0.8s infinite}
 </style>
 </head>
 <body>
@@ -279,6 +282,12 @@ let lista=[];
 for(let i=0;i<marcados.length;i++){ if(i%3===pos) lista.push(marcados[i]); }
 return lista;
 }
+function tem3ErrosSeguidos(){
+let marcados=getNumerosMarcados();
+if(marcados.length<3) return false;
+let ultimos=marcados.slice(-3);
+return ultimos.every(x=>x.r==='ERRO');
+}
 function montarHistPosicaoHTML(pos,titulo,comPisca){
 let lista=getPosicaoTentativa(pos);
 if(lista.length===0) return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número ainda.</div></div>';
@@ -302,8 +311,22 @@ return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
 }).join('');
 return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
+function montarHistPosicaoJuntoHTML(pos,titulo,classePisca){
+let lista=getPosicaoTentativa(pos);
+let pisca = tem3ErrosSeguidos() ? (' '+classePisca) : '';
+if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número ainda.</div></div>';
+let certos=lista.filter(x=>x.r==='CERTO').length;
+let erros=lista.filter(x=>x.r==='ERRO').length;
+let ordem=[...lista].reverse();
+let bolas=ordem.map(o=>{
+let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
+}).join('');
+let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
+return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
+}
 function montarHisto123HTML(){
-return montarHistPosicaoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - conjunto de 3',true)+'<div style="height:12px"></div>'+montarHistPosicaoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - conjunto de 3',false)+'<div style="height:12px"></div>'+montarHistPosicaoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - conjunto de 3',false);
+return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho');
 }
 function conjuntoAtualTemAcerto(){
 let primeiros=getPrimeiros();
