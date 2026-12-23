@@ -331,20 +331,20 @@ let linhas=[];
 for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
 return {lista,grupos,linhas};
 }
-function corDoGatilhoAtual(){
-if(gatilhosPorLinha.length===0) return '';
-if(gatilhoAtual===null) return '';
-let idx=gatilhosPorLinha.length-1;
-return (idx%2===0)?'azul':'vermelho';
+function ultimoParDaLinha(){
+let pars=histClique.filter(n=>ehPar(n));
+if(pars.length===0) return {par:null,idx:-1,total:0};
+let ultimo=pars[pars.length-1];
+return {par:ultimo,idx:pars.length-1,total:pars.length};
 }
 function piscaColunaAtual(){
-if(numeroTravado===null) return {ativo:false,cor:'',colunas:[]};
-if(apostaPendente.length===0 && apostaAzul.length===0) return {ativo:false,cor:'',colunas:[]};
-let cols=apostaPendente.length>0?apostaPendente:apostaAzul;
-let corG=corDoGatilhoAtual();
-if(!corG) return {ativo:false,cor:'',colunas:[]};
-if(pausadoEsperandoProximo || esperandoNovoGatilho) return {ativo:false,cor:'',colunas:[]};
-return {ativo:true,cor:corG,colunas:cols};
+if(pausadoEsperandoProximo || esperandoNovoGatilho) return {ativo:false,cor:'',colunas:[],par:null};
+let u=ultimoParDaLinha();
+if(u.par===null) return {ativo:false,cor:'',colunas:[],par:null};
+let cols=MAPA_AZUL[u.par]||[];
+if(cols.length===0) return {ativo:false,cor:'',colunas:[],par:null};
+let corG=(u.idx%2===0)?'azul':'vermelho';
+return {ativo:true,cor:corG,colunas:cols,par:u.par};
 }
 function bolaOuX(o){
 if(!o) return '<div class="bola-x">X</div>';
@@ -436,7 +436,7 @@ return '<div class="histo-bloco" style="background:#111;border:2px solid #333;bo
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V12 - PAR 2 = 1/2 AZUL / PAR 12 = 1/3 VERMELHO</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V13 - PISCA PELO ÚLTIMO PAR</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -449,8 +449,8 @@ let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
 let pc=piscaColunaAtual();
-let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PAR ('+numeroTravado+') = COL '+pc.colunas.join('/')+' PISCANDO '+pc.cor.toUpperCase()+' - ACERTO PARA</span>':'<span style="color:#888;font-size:12px"> PAR 2 = 1/2 AZUL / PAR 12 = 1/3 VERMELHO - ACERTO PARA</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V12 - PAR 2 = 1/2 AZUL / PAR 12 = 1/3 VERMELHO</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● ÚLTIMO PAR ('+pc.par+') = COL '+pc.colunas.join('/')+' PISCANDO '+pc.cor.toUpperCase()+' - ACERTO PARA</span>':'<span style="color:#888;font-size:12px"> Pisca pelo último par da linha - acerto para</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V13 - PISCA PELO ÚLTIMO PAR</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -786,7 +786,11 @@ let jaAcertouTrio=trioAtualTemAcerto();
 let jaAcertouConj=conjuntoAtualTemAcerto();
 let bloqueiaFechado=conjuntoFechadoTeveAcertoBloqueia();
 let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PAUSADO - ESPERA PRÓXIMO NÚMERO</span>':esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(trioEmAndamento()?'<span class="tentativa-badge espera">TRIO EM ANDAMENTO - SEM PISCAR</span>':(errosTrioAtualEmbaixo()>=1?'<span class="tentativa-badge espera">ERRO EMBAIXO - SEM PISCAR</span>':(esperarProximoConjunto||jaAcertouTrio||jaAcertouConj||bloqueiaFechado||fechandoAposZero)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(!temJogadaAtivaEmbaixo()?'<span class="tentativa-badge espera">ESPERANDO NOVA JOGADA EMBAIXO</span>':(trio===1?'<span class="tentativa-badge t1">1º TRIO - VERDE</span>':trio===2?'<span class="tentativa-badge t2">2º TRIO - AMARELO</span>':'<span class="tentativa-badge t3">3º TRIO - VERMELHO</span>'))));
-if(numeroTravado===null){
+let pcTop=piscaColunaAtual();
+if(pcTop.ativo){
+  jogarBox.innerHTML='<div class="jogar-num">('+pcTop.par+')</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+'</b></div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">ÚLTIMO PAR ('+pcTop.par+') - PISCANDO '+pcTop.cor.toUpperCase()+' COL '+pcTop.colunas.join('/')+'</div>';
+} else if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
 } else {
