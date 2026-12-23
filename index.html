@@ -182,12 +182,11 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .histo-bloco{border:2px solid #333 !important;box-shadow:none !important;animation:none !important}
 .linha9h4{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .grupo-azul{display:flex;gap:4px;background:#001a2a;border:3px solid #00E5FF;border-radius:20px;padding:3px}
-.grupo-azul.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
 .grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px}
-.grupo-vermelho.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 16px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
 .cell-mesa.to1.piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
+.cell-mesa.to1.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 </style>
 </head>
 <body>
@@ -332,22 +331,20 @@ let linhas=[];
 for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
 return {lista,grupos,linhas};
 }
-function momentoParaJogar(){
-let d=getLinhasHisto4();
-if(d.linhas.length===0) return {ativo:false,colunas:[]};
-let linha=d.linhas[d.linhas.length-1];
-if(linha.length<3) return {ativo:false,colunas:[]};
-let temIncompleto=linha.some(g=>g.length<3);
-if(temIncompleto) return {ativo:false,colunas:[]};
-let linhaDisplay=[...linha].reverse();
-let azul=linhaDisplay.map(g=>g[0]).filter(Boolean);
-let vermelho=linhaDisplay.map(g=>g[1]).filter(Boolean);
-let todos=[...azul,...vermelho];
-if(todos.length<6) return {ativo:false,colunas:[]};
-let temAcerto=todos.some(o=>o.r==='CERTO');
-if(temAcerto) return {ativo:false,colunas:[]};
-let colunas=[...new Set(todos.map(o=>colunaDe(o.n)).filter(c=>c!==0))];
-return {ativo:true,colunas: colunas, azul: azul, vermelho: vermelho};
+function corDoGatilhoAtual(){
+if(gatilhosPorLinha.length===0) return '';
+if(gatilhoAtual===null) return '';
+let idx=gatilhosPorLinha.length-1;
+return (idx%2===0)?'azul':'vermelho';
+}
+function piscaColunaAtual(){
+if(numeroTravado===null) return {ativo:false,cor:'',colunas:[]};
+if(apostaPendente.length===0 && apostaAzul.length===0) return {ativo:false,cor:'',colunas:[]};
+let cols=apostaPendente.length>0?apostaPendente:apostaAzul;
+let corG=corDoGatilhoAtual();
+if(!corG) return {ativo:false,cor:'',colunas:[]};
+if(pausadoEsperandoProximo || esperandoNovoGatilho) return {ativo:false,cor:'',colunas:[]};
+return {ativo:true,cor:corG,colunas:cols};
 }
 function bolaOuX(o){
 if(!o) return '<div class="bola-x">X</div>';
@@ -439,24 +436,21 @@ return '<div class="histo-bloco" style="background:#111;border:2px solid #333;bo
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V10 - SÓ COLUNA PISCA</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
-let mp=momentoParaJogar();
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V12 - PAR 2 = 1/2 AZUL / PAR 12 = 1/3 VERMELHO</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
 let linhaDisplay=[...linha].reverse();
 let azulVals=linhaDisplay.map(g=>g[0]).filter(Boolean);
 let vermelhoVals=linhaDisplay.map(g=>g[1]).filter(Boolean);
-let ehUltima=(idxLinha===0);
-let piscaAzul=(ehUltima && mp.ativo)?' piscar-azul':'';
-let piscaVerm=(ehUltima && mp.ativo)?' piscar-vermelho':'';
 while(azulVals.length<3) azulVals.unshift(null);
 while(vermelhoVals.length<3) vermelhoVals.unshift(null);
 let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
-return '<div class="linha-momento"><div class="grupo-azul'+piscaAzul+'">'+azulHtml+'</div><div class="grupo-vermelho'+piscaVerm+'">'+vermHtml+'</div></div>';
+return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-let status=mp.ativo?'<span style="color:#00FF00;font-size:12px"> ● MOMENTO DE JOGAR - PISCANDO AS COLUNAS '+mp.colunas.map(c=>'COL '+c).join(' / ')+' - ACERTO PARA</span>':'<span style="color:#888;font-size:12px"> Aguardando completar os 3 grupos - acerto para de piscar</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V10 - SÓ COLUNA PISCA</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let pc=piscaColunaAtual();
+let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PAR ('+numeroTravado+') = COL '+pc.colunas.join('/')+' PISCANDO '+pc.cor.toUpperCase()+' - ACERTO PARA</span>':'<span style="color:#888;font-size:12px"> PAR 2 = 1/2 AZUL / PAR 12 = 1/3 VERMELHO - ACERTO PARA</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V12 - PAR 2 = 1/2 AZUL / PAR 12 = 1/3 VERMELHO</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -601,7 +595,7 @@ wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touch
 wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
 let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
 const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
-const MAPA_AZUL={0:[1,3],2:[1,2],4:[2,3],6:[2,3],8:[1,2],10:[2,3],12:[1,2],14:[1,2],16:[1,2],18:[1,2],20:[1,3],22:[1,3],24:[2,3],26:[2,3],28:[2,3],30:[1,3],32:[1,2],34:[2,3],36:[1,3]};
+const MAPA_AZUL={0:[1,3],2:[1,2],4:[2,3],6:[2,3],8:[1,2],10:[2,3],12:[1,3],14:[1,2],16:[1,2],18:[1,2],20:[1,3],22:[1,3],24:[2,3],26:[2,3],28:[2,3],30:[1,3],32:[1,2],34:[2,3],36:[1,3]};
 const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
 const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
 const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
@@ -813,8 +807,8 @@ let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
 let colDasLinhas=[3,2,1];
 let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-let mp=momentoParaJogar();
-linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if(mp.ativo && mp.colunas.includes(colDasLinhas[idxLinha])) t2.classList.add('piscar-azul'); t2.innerText='2 to 1'; grid.appendChild(t2); });
+let pc=piscaColunaAtual();
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if(pc.ativo && pc.colunas.includes(colDasLinhas[idxLinha])) t2.classList.add(pc.cor==='azul'?'piscar-azul':'piscar-vermelho'); t2.innerText='2 to 1'; grid.appendChild(t2); });
 if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
