@@ -348,20 +348,19 @@ let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
 let grupos=[];
 for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
-let gruposOrdem=[...grupos].reverse();
-let linhasHtml='';
-for(let l=0;l<gruposOrdem.length;l+=3){
-let linhaGrupos=gruposOrdem.slice(l,l+3);
-let linhaHtml=linhaGrupos.map((g)=>{
-let gInv=[...g].reverse();
-let bolas=gInv.map(o=>{
+let linhas=[];
+for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
+let linhasOrdem=[...linhas].reverse();
+let linhasHtml=linhasOrdem.map((linha)=>{
+let linhaHtml=linha.map((g)=>{
+let bolas=g.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
 return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
-linhasHtml+='<div class="linha9h4">'+linhaHtml+'</div>';
-}
+return '<div class="linha9h4">'+linhaHtml+'</div>';
+}).join('');
 let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
 return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
