@@ -412,8 +412,11 @@ return '<div class="linha9h4">'+linhaHtml+'</div>';
 let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
 return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
+function montarMomentoJogarHTML(){
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR</b><div style="height:8px"></div><div style="color:#888;font-size:13px">Aguardando sua regra, Rafa.<br>Me fala como vai ser o momento que eu coloco aqui, sem mexer em mais nada.</div></div>';
+}
 function montarHisto123HTML(){
-return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML();
+return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
 }
 function conjuntoAtualTemAcerto(){
 let primeiros=getPrimeiros();
