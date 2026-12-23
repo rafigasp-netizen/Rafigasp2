@@ -188,9 +188,9 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .histo-bloco.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF;animation:piscarAzul 0.8s infinite}
 .linha9h4{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .grupo-azul{display:flex;gap:4px;background:#001a2a;border:3px solid #00E5FF;border-radius:20px;padding:3px;box-shadow:0 0 10px rgba(0,229,255,0.4)}
-.grupo-azul.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
 .grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px;box-shadow:0 0 10px rgba(255,0,0,0.4)}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
+.bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
 </style>
 </head>
 <body>
@@ -327,6 +327,19 @@ let lista=[];
 for(let i=0;i<histClique.length-1;i++){ if(ehPar(histClique[i])){ let par=histClique[i]; let prox=histClique[i+1]; let cols=MAPA_AZUL[par]||[]; let colProx=colunaDe(prox); let r=(colProx!==0 && cols.includes(colProx))?'CERTO':'ERRO'; lista.push({n:prox, idx:i+1, r:r, par:par}); } }
 return lista;
 }
+function getLinhasHisto4(){
+let lista=getListaHisto4();
+let grupos=[];
+for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
+let linhas=[];
+for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
+return {lista,grupos,linhas};
+}
+function bolaOuX(o){
+if(!o) return '<div class="bola-x">X</div>';
+let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
+}
 function getPrimeiros(){
 let marcados=getNumerosMarcados();
 let primeiros=[];
@@ -395,15 +408,12 @@ return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px soli
 }
 function montarHisto4HTML(){
 let pisca = tem3ErrosSeguidos() ? ' piscar-azul' : '';
-let lista=getListaHisto4();
+let d=getLinhasHisto4();
+let lista=d.lista; let linhas=d.linhas;
 if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
-let grupos=[];
-for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
-let linhas=[];
-for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaInv=[...linha].reverse();
@@ -421,22 +431,20 @@ let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">�
 return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarMomentoJogarHTML(){
-let lista=getListaHisto4();
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - CORRIGIDO V4</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
-let grupos=[];
-for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
-let linhas=[];
-for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
+let d=getLinhasHisto4();
+let lista=d.lista; let linhas=d.linhas;
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V7 - SEM PISCAR - DOS CANTOS DO HISTO 4</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
-let azul=linhaDisplay.map(g=>g[2]).filter(Boolean);
-let vermelho=linhaDisplay.map(g=>g[1]).filter(Boolean);
-let azulHtml=azul.map(o=>{ let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':''; return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
-let vermHtml=vermelho.map(o=>{ let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':''; return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
-return '<div class="linha-momento"><div class="grupo-azul piscar-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
+while(linhaDisplay.length<3) linhaDisplay.push([]);
+let azul=[linhaDisplay[0][2],linhaDisplay[1][2],linhaDisplay[2][2]];
+let vermelho=[linhaDisplay[0][1],linhaDisplay[1][1],linhaDisplay[2][1]];
+let azulHtml=azul.map(o=>bolaOuX(o)).join('');
+let vermHtml=vermelho.map(o=>bolaOuX(o)).join('');
+return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - CORRIGIDO V4</b><span style="color:#888;font-size:11px"> AZUL = 3º canto de cada grupo na ordem do HISTO 4, piscando (ex: 23 14 8) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 19 20 17)</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V7 - SEM PISCAR - DOS CANTOS DO HISTO 4</b><span style="color:#888;font-size:11px"> AZUL = 3º canto de cada grupo do HISTO 4 na ordem que aparece (ex: 23 14 8) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 19 20 17) - X = ainda não veio - SEM PISCAR</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
