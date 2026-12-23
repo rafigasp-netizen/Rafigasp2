@@ -177,6 +177,7 @@ body{touch-action:pan-x pan-y}
 .histo-bloco.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 16px #FFFF00;animation:piscarAmarelo 0.8s infinite}
 .histo-bloco.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 16px #FF0000;animation:piscarVermelho 0.8s infinite}
 .histo-bloco.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF;animation:piscarAzul 0.8s infinite}
+.linha9h4{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -341,14 +342,17 @@ function montarHisto4HTML(){
 let pisca = tem3ErrosSeguidos() ? ' piscar-azul' : '';
 let lista=[];
 for(let i=0;i<histClique.length-1;i++){ if(ehPar(histClique[i])){ let par=histClique[i]; let prox=histClique[i+1]; let cols=MAPA_AZUL[par]||[]; let colProx=colunaDe(prox); let r=(colProx!==0 && cols.includes(colProx))?'CERTO':'ERRO'; lista.push({n:prox, idx:i+1, r:r, par:par}); } }
-if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - conjunto de 3 em 3</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
 let grupos=[];
 for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
 let gruposOrdem=[...grupos].reverse();
-let gruposHtml=gruposOrdem.map((g)=>{
+let linhasHtml='';
+for(let l=0;l<gruposOrdem.length;l+=3){
+let linhaGrupos=gruposOrdem.slice(l,l+3);
+let linhaHtml=linhaGrupos.map((g)=>{
 let gInv=[...g].reverse();
 let bolas=gInv.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
@@ -356,8 +360,10 @@ return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
 return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
+linhasHtml+='<div class="linha9h4">'+linhaHtml+'</div>';
+}
 let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
-return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - conjunto de 3 em 3</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
+return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML();
