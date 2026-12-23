@@ -338,8 +338,9 @@ let lista=getListaHisto4();
 if(lista.length===0) return false;
 let resto=lista.length%9;
 if(resto===0) return false;
+if(resto===1) return false;
 let inicio=lista.length-resto;
-for(let i=inicio;i<lista.length;i++){ if(lista[i].r==='CERTO') return true; }
+for(let i=inicio+1;i<lista.length;i++){ if(lista[i].r==='CERTO') return true; }
 return false;
 }
 function piscaUnico(){
@@ -449,7 +450,7 @@ return '<div class="histo-bloco" style="background:#111;border:2px solid #333;bo
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V18 - ACERTOU PAROU, SÓ PREENCHER</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V19 - SEGUNDA FILEIRA VOLTA A PISCAR</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -462,8 +463,8 @@ let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
 let pc=piscaUnico();
-let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCANDO '+pc.cor.toUpperCase()+' ('+pc.par+') COL '+pc.colunas.join('/')+' SOZINHO - SE ACERTAR PARA TUDO</span>':'<span style="color:#888;font-size:12px"> ● JÁ ACERTOU NESSA LINHA DE 9 - NÃO PISCA - SÓ PREENCHER PRA COMEÇAR OUTRA JOGADA</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V18 - ACERTOU PAROU, SÓ PREENCHER</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCANDO '+pc.cor.toUpperCase()+' ('+pc.par+') COL '+pc.colunas.join('/')+' SOZINHO - SE ACERTAR PARA, SÓ PREENCHER</span>':'<span style="color:#888;font-size:12px"> ● JÁ ACERTOU NESSA FILEIRA DE 9 - NÃO PISCA - SÓ PREENCHER PRA COMEÇAR OUTRA FILEIRA</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V19 - SEGUNDA FILEIRA VOLTA A PISCAR</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
