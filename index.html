@@ -329,7 +329,7 @@ return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px soli
 function montarHisto4HTML(){
 let pisca = tem3ErrosSeguidos() ? ' piscar-azul' : '';
 let lista=[];
-for(let i=0;i<histClique.length-1;i++){ if(ehPar(histClique[i])){ lista.push({n:histClique[i+1], idx:i+1, r:resultadosAzul[i+1]||''}); } }
+for(let i=0;i<histClique.length-1;i++){ if(ehPar(histClique[i])){ let par=histClique[i]; let prox=histClique[i+1]; let cols=MAPA_AZUL[par]||[]; let colProx=colunaDe(prox); let r=(colProx!==0 && cols.includes(colProx))?'CERTO':'ERRO'; lista.push({n:prox, idx:i+1, r:r, par:par}); } }
 if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - junto</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
