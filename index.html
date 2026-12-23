@@ -445,7 +445,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V8 - SEM PISCAR - DOS CANTOS DO HISTO 4</b><span style="color:#888;font-size:11px"> AZUL = 3º canto na tela de cada grupo do HISTO 4 (ex: X 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: X 3 21) - X = ainda não veio - SEM PISCAR</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V8 - SEM PISCAR - DOS CANTOS DO HISTO 4</b><span style="color:#888;font-size:11px"> AZUL = 3º canto na tela de cada grupo do HISTO 4 (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio - SEM PISCAR</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
