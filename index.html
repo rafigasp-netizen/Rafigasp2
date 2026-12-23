@@ -179,20 +179,15 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .tentativa-badge.pausa{background:#FF9800;color:#000}
 .grupo3{display:flex;gap:4px;background:#222;border:1px solid #444;border-radius:20px;padding:3px}
 .grupo3.atual{border:2px solid #00E5FF !important;box-shadow:0 0 10px rgba(0,229,255,0.4)}
-.grupo3.piscar-verde{border:3px solid #00FF00 !important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.5);animation:piscarVerde 0.8s infinite}
-.grupo3.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);animation:piscarAmarelo 0.8s infinite}
-.grupo3.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
-.histo-bloco.piscar-verde{border:3px solid #00FF00 !important;box-shadow:0 0 16px #00FF00;animation:piscarVerde 0.8s infinite}
-.histo-bloco.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 16px #FFFF00;animation:piscarAmarelo 0.8s infinite}
-.histo-bloco.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 16px #FF0000;animation:piscarVermelho 0.8s infinite}
-.histo-bloco.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF;animation:piscarAzul 0.8s infinite}
+.histo-bloco{border:2px solid #333 !important;box-shadow:none !important;animation:none !important}
 .linha9h4{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
-.grupo-azul{display:flex;gap:4px;background:#001a2a;border:3px solid #00E5FF;border-radius:20px;padding:3px;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.grupo-azul{display:flex;gap:4px;background:#001a2a;border:3px solid #00E5FF;border-radius:20px;padding:3px}
 .grupo-azul.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
-.grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px;box-shadow:0 0 10px rgba(255,0,0,0.4)}
+.grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px}
 .grupo-vermelho.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 16px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
+.cell-mesa.to1.piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
 </style>
 </head>
 <body>
@@ -396,24 +391,19 @@ let gruposFechados=grupos.filter(g=>g.length===3);
 let certosConj=gruposFechados.filter(g=>g.some(x=>x.r==='CERTO')).length;
 let errosConj=gruposFechados.filter(g=>g.every(x=>x.r==='ERRO')).length;
 let gruposOrdem=[...grupos].reverse();
-let piscaAtual=comPisca?classePiscar():'';
 let gruposHtml=gruposOrdem.map((g,idx)=>{
-let ehAtual=comPisca && idx===0 && g.length<3;
-let classe=ehAtual?' atual':'';
-let piscaClasse=ehAtual?(' '+piscaAtual):'';
 let gInvertido=[...g].reverse();
 let bolas=gInvertido.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="grupo3'+classe+piscaClasse+'">'+bolas+'</div>';
+return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
 return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar conjunto: <b style="color:#00FF00">'+certosConj+' ✓</b> <b style="color:#FF0000">'+errosConj+' ✕</b> - '+gruposFechados.length+' conjuntos fechados</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
 }
 function montarHistPosicaoJuntoHTML(pos,titulo,classePisca){
 let lista=getPosicaoTentativa(pos);
-let pisca = tem3ErrosSeguidos() ? (' '+classePisca) : '';
-if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número ainda.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
@@ -422,14 +412,12 @@ let bolas=ordem.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
-return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
 }
 function montarHisto4HTML(){
-let pisca = tem3ErrosSeguidos() ? ' piscar-azul' : '';
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
@@ -446,13 +434,12 @@ return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
 return '<div class="linha9h4">'+linhaHtml+'</div>';
 }).join('');
-let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
-return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V9 - PISCA QUANDO É MOMENTO</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V10 - SÓ COLUNA PISCA</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let mp=momentoParaJogar();
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
@@ -469,10 +456,10 @@ let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul'+piscaAzul+'">'+azulHtml+'</div><div class="grupo-vermelho'+piscaVerm+'">'+vermHtml+'</div></div>';
 }).join('');
 let status=mp.ativo?'<span style="color:#00FF00;font-size:12px"> ● MOMENTO DE JOGAR - PISCANDO AS COLUNAS '+mp.colunas.map(c=>'COL '+c).join(' / ')+' - ACERTO PARA</span>':'<span style="color:#888;font-size:12px"> Aguardando completar os 3 grupos - acerto para de piscar</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V9 - PISCA QUANDO É MOMENTO</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V10 - SÓ COLUNA PISCA</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
-return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
+return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
 }
 function conjuntoAtualTemAcerto(){
 let primeiros=getPrimeiros();
@@ -527,23 +514,10 @@ function temJogadaAtivaEmbaixo(){
 return (apostaAzul.length>0 || apostaPendente.length>0);
 }
 function classePiscar(){
-if(pausadoEsperandoProximo) return '';
-if(esperandoNovoGatilho) return '';
-if(!temJogadaAtivaEmbaixo()) return '';
-if(trioEmAndamento()) return '';
-if(conjuntoFechadoTeveAcertoBloqueia()) return '';
-if(errosTrioAtualEmbaixo()>=1) return '';
-if(conjuntoAtualTemAcerto()) return '';
-if(trioAtualTemAcerto()) return '';
-if(fechandoAposZero) return '';
-if(esperarProximoConjunto) return '';
-let trio=getTrioDoConjunto();
-if(trio===1) return 'piscar-verde';
-if(trio===2) return 'piscar-amarelo';
-return 'piscar-vermelho';
+return '';
 }
 function montarHistPrimeiraTentativaHTML(){
-return montarHistPosicaoHTML(0,'🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3',true);
+return montarHistPosicaoHTML(0,'🎯 HISTÓRICO 1ª TENTATIVA - Só o 1º de cada trio - conjunto de 3',false);
 }
 function montarPieHTML(){
 let blocos=[];
@@ -653,19 +627,6 @@ let apostaDaLinha = JSON.parse(localStorage.getItem('apostaDaLinha')||'[]');
 function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('esperarProximoConjunto', esperarProximoConjunto?'1':'0'); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('fechandoAposZero', fechandoAposZero?'1':'0'); localStorage.setItem('esperandoNovoGatilho', esperandoNovoGatilho?'1':'0'); localStorage.setItem('pausadoEsperandoProximo', pausadoEsperandoProximo?'1':'0'); localStorage.setItem('gatilhosPorLinha', JSON.stringify(gatilhosPorLinha)); localStorage.setItem('gatilhoAtual', gatilhoAtual===null?'':String(gatilhoAtual)); localStorage.setItem('apostaDaLinha', JSON.stringify(apostaDaLinha)); }
 function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
 function ehColunaParaJogar(n){
-let mp=momentoParaJogar();
-if(mp.ativo && mp.colunas.includes(colunaDe(n)) && colunaDe(n)!==0) return true;
-if(pausadoEsperandoProximo) return false;
-if(esperarProximoConjunto) return false;
-if(trioEmAndamento()) return false;
-if(conjuntoAtualTemAcerto()) return false;
-if(conjuntoFechadoTeveAcertoBloqueia()) return false;
-if(trioAtualTemAcerto()) return false;
-if(fechandoAposZero) return false;
-if(esperandoNovoGatilho) return false;
-let c=colunaDe(n); if(c===0) return false;
-if(apostaAzul.includes(c)) return true;
-if(apostaPendente.includes(c)) return true;
 return false;
 }
 function processarAzul(n){
@@ -797,7 +758,7 @@ function salvarAmarelo(){ localStorage.setItem('amarelosCongelados_V2', JSON.str
 function vizinhosRoda(n){ return []; }
 function restoRoda(n){ return []; }
 function classeAmareloVizinho(n){ return ''; }
-function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
+function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':''); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
 function montarPista(){
 let top=document.getElementById('pistaTop');top.innerHTML='';PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
 let bot=document.getElementById('pistaBottom');bot.innerHTML='';PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
@@ -853,7 +814,7 @@ let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35
 let colDasLinhas=[3,2,1];
 let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
 let mp=momentoParaJogar();
-linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' '+classePiscar():''); if(mp.ativo && mp.colunas.includes(colDasLinhas[idxLinha])) d.classList.add('piscar-azul'); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if((apostaAzul.includes(colDasLinhas[idxLinha])||apostaPendente.includes(colDasLinhas[idxLinha])) && !trioEmAndamento() && !esperarProximoConjunto && !jaAcertouTrio && !jaAcertouConj && !bloqueiaFechado && !fechandoAposZero && !esperandoNovoGatilho && !pausadoEsperandoProximo && errosTrioAtualEmbaixo()<1) t2.classList.add(classePiscar()); if(mp.ativo && mp.colunas.includes(colDasLinhas[idxLinha])) t2.classList.add('piscar-azul'); t2.innerText='2 to 1'; grid.appendChild(t2); });
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if(mp.ativo && mp.colunas.includes(colDasLinhas[idxLinha])) t2.classList.add('piscar-azul'); t2.innerText='2 to 1'; grid.appendChild(t2); });
 if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
