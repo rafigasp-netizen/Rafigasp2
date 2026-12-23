@@ -176,6 +176,7 @@ body{touch-action:pan-x pan-y}
 .histo-bloco.piscar-verde{border:3px solid #00FF00 !important;box-shadow:0 0 16px #00FF00;animation:piscarVerde 0.8s infinite}
 .histo-bloco.piscar-amarelo{border:3px solid #FFFF00 !important;box-shadow:0 0 16px #FFFF00;animation:piscarAmarelo 0.8s infinite}
 .histo-bloco.piscar-vermelho{border:3px solid #FF0000 !important;box-shadow:0 0 16px #FF0000;animation:piscarVermelho 0.8s infinite}
+.histo-bloco.piscar-azul{border:3px solid #00E5FF !important;box-shadow:0 0 16px #00E5FF;animation:piscarAzul 0.8s infinite}
 </style>
 </head>
 <body>
@@ -218,7 +219,7 @@ body{touch-action:pan-x pan-y}
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
 <div class="hist-stat-top"><div class="hist-stat-titulo">🎅 Statistics - Separado por Coluna 🎄</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
 </div>
@@ -325,8 +326,23 @@ return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
 return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
 }
+function montarHisto4HTML(){
+let pisca = tem3ErrosSeguidos() ? ' piscar-azul' : '';
+let lista=[];
+for(let i=0;i<histClique.length-1;i++){ if(histClique[i]===6){ lista.push({n:histClique[i+1], idx:i+1, r:resultadosAzul[i+1]||''}); } }
+if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do 6 - junto</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu 6 com próximo número.</div></div>';
+let certos=lista.filter(x=>x.r==='CERTO').length;
+let erros=lista.filter(x=>x.r==='ERRO').length;
+let ordem=[...lista].reverse();
+let bolas=ordem.map(o=>{
+let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
+return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
+}).join('');
+let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
+return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do 6 - junto</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
+}
 function montarHisto123HTML(){
-return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho');
+return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML();
 }
 function conjuntoAtualTemAcerto(){
 let primeiros=getPrimeiros();
