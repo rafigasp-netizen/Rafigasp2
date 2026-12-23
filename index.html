@@ -331,9 +331,9 @@ return lista;
 function getLinhasHisto4(){
 let lista=getListaHisto4();
 let grupos=[];
-for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
+for(let i=0;i<lista.length;i+=2){ grupos.push(lista.slice(i,i+2)); }
 let linhas=[];
-for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
+for(let i=0;i<grupos.length;i+=2){ linhas.push(grupos.slice(i,i+2)); }
 return {lista,grupos,linhas};
 }
 function piscaAmareloHisto4(){
@@ -341,16 +341,6 @@ let lista=getListaHisto4();
 if(lista.length===0) return false;
 let ultimo=lista[lista.length-1];
 return ultimo.r==='ERRO';
-}
-function jaAcertouNaLinhaAtualHisto4(){
-let lista=getListaHisto4();
-if(lista.length===0) return false;
-let resto=lista.length%9;
-if(resto===0) return false;
-if(resto===1) return false;
-let inicio=lista.length-resto;
-for(let i=inicio+1;i<lista.length;i++){ if(lista[i].r==='CERTO') return true; }
-return false;
 }
 function piscaUnico(){
 return {ativo:false,cor:'',colunas:[],par:null};
@@ -424,12 +414,12 @@ function montarHisto4HTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
 let piscaAm=piscaAmareloHisto4();
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - 2 EM 2 - 2 conjuntos de 2 = 4 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
 let linhasOrdem=[...linhas].reverse();
-let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
+let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaInv=[...linha].reverse();
 let linhaHtml=linhaInv.map((g)=>{
 let gInv=[...g].reverse();
@@ -445,21 +435,21 @@ let proximoHtml='';
 if(piscaAm){
 proximoHtml='<div style="margin-top:10px;text-align:center"><span style="color:#FFFF00;font-size:12px;font-weight:900">⚠️ ERRO - PRÓXIMO PISCA AMARELO:</span> <span class="bola-x piscar-amarelo" style="display:inline-flex;vertical-align:middle">X</span></div>';
 }
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div>'+proximoHtml+'</div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - 2 EM 2 - 2 conjuntos de 2 = 4 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div>'+proximoHtml+'</div>';
 }
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V20 - PISCA AMARELO NO HISTO 4</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V21 - HISTO 4 2 EM 2</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let piscaAm=piscaAmareloHisto4();
 let jaUsouAmarelo=false;
-let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
+let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
 let azulVals=linhaDisplay.map(g=>g[0]).filter(Boolean);
 let vermelhoVals=linhaDisplay.map(g=>g[1]).filter(Boolean);
-while(azulVals.length<3) azulVals.unshift(null);
-while(vermelhoVals.length<3) vermelhoVals.unshift(null);
+while(azulVals.length<2) azulVals.unshift(null);
+while(vermelhoVals.length<2) vermelhoVals.unshift(null);
 let azulHtml=azulVals.map(o=>{
 if(!o && piscaAm && !jaUsouAmarelo){ jaUsouAmarelo=true; return bolaOuX(null,true); }
 return bolaOuX(o,false);
@@ -470,8 +460,8 @@ return bolaOuX(o,false);
 }).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-let status=piscaAm?'<span style="color:#FFFF00;font-size:12px"> ● ÚLTIMO FOI ERRO ✕ - PRÓXIMO X PISCA AMARELO NO HISTO 4</span>':'<span style="color:#888;font-size:12px"> ● MESA SEM PISCAR - HISTO 4 SÓ PISCA AMARELO DEPOIS DE ERRO</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V20 - PISCA AMARELO NO HISTO 4</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio - AMARELO = depois de erro</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let status=piscaAm?'<span style="color:#FFFF00;font-size:12px"> ● ÚLTIMO FOI ERRO ✕ - PRÓXIMO X PISCA AMARELO NO HISTO 4 2 EM 2</span>':'<span style="color:#888;font-size:12px"> ● MESA SEM PISCAR - HISTO 4 2 EM 2 - SÓ PISCA AMARELO DEPOIS DE ERRO</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V21 - HISTO 4 2 EM 2</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 2 bolas &nbsp;|&nbsp; VERMELHA = 2 bolas - X = ainda não veio - AMARELO = depois de erro</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
