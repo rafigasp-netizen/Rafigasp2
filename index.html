@@ -430,14 +430,14 @@ let grupos=[];
 for(let i=0;i<bloco.length;i+=3){ grupos.push(bloco.slice(i,i+3)); }
 let azul=[];
 let vermelho=[];
-grupos.forEach(g=>{ if(g[2]) azul.push(g[2]); if(g[1]) vermelho.push(g[1]); });
+grupos.forEach(g=>{ if(g[2]!==undefined) azul.push(g[2]); if(g[1]!==undefined) vermelho.push(g[1]); });
 let azulHtml=azul.map(o=>{ let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':''; return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
 let vermHtml=vermelho.map(o=>{ let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':''; return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
 let azulDiv=azulHtml?'<div class="grupo-azul">'+azulHtml+'</div>':'';
 let vermDiv=vermHtml?'<div class="grupo-vermelho">'+vermHtml+'</div>':'';
 return '<div class="linha-momento">'+azulDiv+vermDiv+'</div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR</b><span style="color:#888;font-size:11px"> 1ª jogada <b style="color:#00E5FF">AZUL</b> = 3º de cada grupo &nbsp;|&nbsp; 2ª jogada <b style="color:#FF0000">VERMELHA</b> = 2º de cada grupo - depois começa outra linha</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR</b><span style="color:#888;font-size:11px"> 1ª jogada <b style="color:#00E5FF">AZUL</b> = 3º de cada grupo (ex: 8 14 23) &nbsp;|&nbsp; 2ª jogada <b style="color:#FF0000">VERMELHA</b> = 2º de cada grupo (ex: 17 20 19) - depois começa outra linha</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
