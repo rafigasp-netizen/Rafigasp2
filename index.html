@@ -185,6 +185,9 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
+.bola-x.piscar-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);color:#FFFF00;animation:piscarAmarelo 0.8s infinite}
+.bola9.piscar-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);animation:piscarAmarelo 0.8s infinite}
+.proximo-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 16px #FFFF00, inset 0 0 12px rgba(255,255,0,0.6);animation:piscarAmarelo 0.8s infinite}
 .cell-mesa.to1.piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
 .cell-mesa.to1.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 .cell-mesa.num-piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
@@ -333,6 +336,12 @@ let linhas=[];
 for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
 return {lista,grupos,linhas};
 }
+function piscaAmareloHisto4(){
+let lista=getListaHisto4();
+if(lista.length===0) return false;
+let ultimo=lista[lista.length-1];
+return ultimo.r==='ERRO';
+}
 function jaAcertouNaLinhaAtualHisto4(){
 let lista=getListaHisto4();
 if(lista.length===0) return false;
@@ -344,24 +353,10 @@ for(let i=inicio+1;i<lista.length;i++){ if(lista[i].r==='CERTO') return true; }
 return false;
 }
 function piscaUnico(){
-if(pausadoEsperandoProximo || esperandoNovoGatilho) return {ativo:false,cor:'',colunas:[],par:null};
-if(jaAcertouNaLinhaAtualHisto4()) return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
-let pars=histClique.filter(n=>ehPar(n));
-if(pars.length===0) return {ativo:false,cor:'',colunas:[],par:null};
-let ultimoPar=pars[pars.length-1];
-let idxPar=pars.length-1;
-let cols=MAPA_AZUL[ultimoPar]||[];
-if(cols.length===0) return {ativo:false,cor:'',colunas:[],par:null};
-let idxUltimo=histClique.lastIndexOf(ultimoPar);
-for(let i=idxUltimo+1;i<histClique.length;i++){
-let c=colunaDe(histClique[i]);
-if(c!==0 && cols.includes(c)) return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
+return {ativo:false,cor:'',colunas:[],par:null};
 }
-let corG=(idxPar%2===0)?'azul':'vermelho';
-return {ativo:true,cor:corG,colunas:cols,par:ultimoPar};
-}
-function bolaOuX(o){
-if(!o) return '<div class="bola-x">X</div>';
+function bolaOuX(o,amarelo){
+if(!o) return '<div class="bola-x '+(amarelo?'piscar-amarelo':'')+'">X</div>';
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }
@@ -428,12 +423,13 @@ return '<div class="histo-bloco" style="background:#111;border:2px solid #333;bo
 function montarHisto4HTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
+let piscaAm=piscaAmareloHisto4();
 if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
 let linhasOrdem=[...linhas].reverse();
-let linhasHtml=linhasOrdem.map((linha)=>{
+let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
 let linhaInv=[...linha].reverse();
 let linhaHtml=linhaInv.map((g)=>{
 let gInv=[...g].reverse();
@@ -445,26 +441,37 @@ return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
 return '<div class="linha9h4">'+linhaHtml+'</div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let proximoHtml='';
+if(piscaAm){
+proximoHtml='<div style="margin-top:10px;text-align:center"><span style="color:#FFFF00;font-size:12px;font-weight:900">⚠️ ERRO - PRÓXIMO PISCA AMARELO:</span> <span class="bola-x piscar-amarelo" style="display:inline-flex;vertical-align:middle">X</span></div>';
+}
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - 3 conjuntos de 3 = 9 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div>'+proximoHtml+'</div>';
 }
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V19 - SEGUNDA FILEIRA VOLTA A PISCAR</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V20 - PISCA AMARELO NO HISTO 4</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
+let piscaAm=piscaAmareloHisto4();
+let jaUsouAmarelo=false;
 let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
 let linhaDisplay=[...linha].reverse();
 let azulVals=linhaDisplay.map(g=>g[0]).filter(Boolean);
 let vermelhoVals=linhaDisplay.map(g=>g[1]).filter(Boolean);
 while(azulVals.length<3) azulVals.unshift(null);
 while(vermelhoVals.length<3) vermelhoVals.unshift(null);
-let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
-let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
+let azulHtml=azulVals.map(o=>{
+if(!o && piscaAm && !jaUsouAmarelo){ jaUsouAmarelo=true; return bolaOuX(null,true); }
+return bolaOuX(o,false);
+}).join('');
+let vermHtml=vermelhoVals.map(o=>{
+if(!o && piscaAm && !jaUsouAmarelo){ jaUsouAmarelo=true; return bolaOuX(null,true); }
+return bolaOuX(o,false);
+}).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-let pc=piscaUnico();
-let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCANDO '+pc.cor.toUpperCase()+' ('+pc.par+') COL '+pc.colunas.join('/')+' SOZINHO - SE ACERTAR PARA, SÓ PREENCHER</span>':'<span style="color:#888;font-size:12px"> ● JÁ ACERTOU NESSA FILEIRA DE 9 - NÃO PISCA - SÓ PREENCHER PRA COMEÇAR OUTRA FILEIRA</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V19 - SEGUNDA FILEIRA VOLTA A PISCAR</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let status=piscaAm?'<span style="color:#FFFF00;font-size:12px"> ● ÚLTIMO FOI ERRO ✕ - PRÓXIMO X PISCA AMARELO NO HISTO 4</span>':'<span style="color:#888;font-size:12px"> ● MESA SEM PISCAR - HISTO 4 SÓ PISCA AMARELO DEPOIS DE ERRO</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V20 - PISCA AMARELO NO HISTO 4</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio - AMARELO = depois de erro</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
