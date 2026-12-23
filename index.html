@@ -333,34 +333,31 @@ let linhas=[];
 for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
 return {lista,grupos,linhas};
 }
-function jaAcertouPar(par){
-if(par===null) return false;
-let idx=histClique.lastIndexOf(par);
-let cols=MAPA_AZUL[par]||[];
-for(let i=idx+1;i<histClique.length;i++){
-let c=colunaDe(histClique[i]);
-if(c!==0 && cols.includes(c)) return true;
-}
+function jaAcertouNaLinhaAtualHisto4(){
+let lista=getListaHisto4();
+if(lista.length===0) return false;
+let resto=lista.length%9;
+if(resto===0) return false;
+let inicio=lista.length-resto;
+for(let i=inicio;i<lista.length;i++){ if(lista[i].r==='CERTO') return true; }
 return false;
 }
 function piscaUnico(){
 if(pausadoEsperandoProximo || esperandoNovoGatilho) return {ativo:false,cor:'',colunas:[],par:null};
+if(jaAcertouNaLinhaAtualHisto4()) return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
 let pars=histClique.filter(n=>ehPar(n));
 if(pars.length===0) return {ativo:false,cor:'',colunas:[],par:null};
 let ultimoPar=pars[pars.length-1];
-let penultimoPar=pars.length>=2?pars[pars.length-2]:null;
-let azulPar=penultimoPar!==null?penultimoPar:ultimoPar;
-let vermelhoPar=pars.length>=2?ultimoPar:null;
-if(pars.length===1){
-let par=pars[0];
-if(jaAcertouPar(par)) return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
-return {ativo:true,cor:'azul',colunas:MAPA_AZUL[par]||[],par:par};
+let idxPar=pars.length-1;
+let cols=MAPA_AZUL[ultimoPar]||[];
+if(cols.length===0) return {ativo:false,cor:'',colunas:[],par:null};
+let idxUltimo=histClique.lastIndexOf(ultimoPar);
+for(let i=idxUltimo+1;i<histClique.length;i++){
+let c=colunaDe(histClique[i]);
+if(c!==0 && cols.includes(c)) return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
 }
-let vermelhoAcertou=jaAcertouPar(vermelhoPar);
-let azulAcertou=jaAcertouPar(azulPar);
-if(!vermelhoAcertou) return {ativo:true,cor:'vermelho',colunas:MAPA_AZUL[vermelhoPar]||[],par:vermelhoPar};
-if(!azulAcertou) return {ativo:true,cor:'azul',colunas:MAPA_AZUL[azulPar]||[],par:azulPar};
-return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
+let corG=(idxPar%2===0)?'azul':'vermelho';
+return {ativo:true,cor:corG,colunas:cols,par:ultimoPar};
 }
 function bolaOuX(o){
 if(!o) return '<div class="bola-x">X</div>';
@@ -452,7 +449,7 @@ return '<div class="histo-bloco" style="background:#111;border:2px solid #333;bo
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V17 - ACERTOU PISCA A OUTRA COR</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V18 - ACERTOU PAROU, SÓ PREENCHER</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha,idxLinha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -465,8 +462,8 @@ let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
 let pc=piscaUnico();
-let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCANDO '+pc.cor.toUpperCase()+' ('+pc.par+') COL '+pc.colunas.join('/')+' SOZINHO - SE ACERTAR, PISCA A OUTRA COR</span>':'<span style="color:#888;font-size:12px"> ● AS 2 CORES JÁ ACERTARAM - PAROU TUDO</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V17 - ACERTOU PISCA A OUTRA COR</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCANDO '+pc.cor.toUpperCase()+' ('+pc.par+') COL '+pc.colunas.join('/')+' SOZINHO - SE ACERTAR PARA TUDO</span>':'<span style="color:#888;font-size:12px"> ● JÁ ACERTOU NESSA LINHA DE 9 - NÃO PISCA - SÓ PREENCHER PRA COMEÇAR OUTRA JOGADA</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V18 - ACERTOU PAROU, SÓ PREENCHER</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 3º canto na tela (ex: 3 5 15) &nbsp;|&nbsp; VERMELHA = 2º canto (ex: 8 3 21) - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -805,7 +802,7 @@ let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PA
 let pcTop=piscaUnico();
 if(pcTop.ativo){
   jogarBox.innerHTML='<div class="jogar-num">('+pcTop.par+')</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+' '+pcTop.cor.toUpperCase()+'</b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">PISCANDO '+pcTop.cor.toUpperCase()+' ('+pcTop.par+') COL '+pcTop.colunas.join('/')+' - SE ACERTAR PISCA A OUTRA</div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">PISCANDO '+pcTop.cor.toUpperCase()+' ('+pcTop.par+') COL '+pcTop.colunas.join('/')+' - SÓ 1 COR</div>';
 } else if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
