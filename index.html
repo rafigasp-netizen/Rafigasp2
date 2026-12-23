@@ -318,13 +318,16 @@ let pisca = tem3ErrosSeguidos() ? (' '+classePisca) : '';
 if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número ainda.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
+let depois1C=0,depois1E=0,depois2C=0,depois2E=0;
+for(let i=1;i<lista.length;i++){ if(lista[i-1].r==='ERRO'){ if(lista[i].r==='CERTO') depois1C++; else depois1E++; } }
+for(let i=2;i<lista.length;i++){ if(lista[i-2].r==='ERRO' && lista[i-1].r==='ERRO'){ if(lista[i].r==='CERTO') depois2C++; else depois2E++; } }
 let ordem=[...lista].reverse();
 let bolas=ordem.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
 let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
-return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
+return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="display:block;margin-top:6px;font-size:12px;color:#fff">➡️ Depois de 1 erro: <b style="color:#00FF00">'+depois1C+' ✓</b> <b style="color:#FF0000">'+depois1E+' ✕</b> &nbsp;|&nbsp; ➡️ Depois de 2 erros: <b style="color:#00FF00">'+depois2C+' ✓</b> <b style="color:#FF0000">'+depois2E+' ✕</b></div><div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
 }
 function montarHisto4HTML(){
 let pisca = tem3ErrosSeguidos() ? ' piscar-azul' : '';
@@ -333,13 +336,16 @@ for(let i=0;i<histClique.length-1;i++){ if(ehPar(histClique[i])){ let par=histCl
 if(lista.length===0) return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - junto</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
+let depois1C=0,depois1E=0,depois2C=0,depois2E=0;
+for(let i=1;i<lista.length;i++){ if(lista[i-1].r==='ERRO'){ if(lista[i].r==='CERTO') depois1C++; else depois1E++; } }
+for(let i=2;i<lista.length;i++){ if(lista[i-2].r==='ERRO' && lista[i-1].r==='ERRO'){ if(lista[i].r==='CERTO') depois2C++; else depois2E++; } }
 let ordem=[...lista].reverse();
 let bolas=ordem.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
 let aviso = tem3ErrosSeguidos() ? ' <span style="color:#FFFF00;font-size:11px">⚠️ 3 ERROS SEGUIDOS - PISCANDO</span>' : '';
-return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - junto</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
+return '<div class="histo-bloco'+pisca+'" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - Só o número que saiu depois do PÁ (par) - junto</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+aviso+'<div style="display:block;margin-top:6px;font-size:12px;color:#fff">➡️ Depois de 1 erro: <b style="color:#00FF00">'+depois1C+' ✓</b> <b style="color:#FF0000">'+depois1E+' ✕</b> &nbsp;|&nbsp; ➡️ Depois de 2 erros: <b style="color:#00FF00">'+depois2C+' ✓</b> <b style="color:#FF0000">'+depois2E+' ✕</b></div><div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','piscar-verde')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','piscar-amarelo')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','piscar-vermelho')+'<div style="height:12px"></div>'+montarHisto4HTML();
