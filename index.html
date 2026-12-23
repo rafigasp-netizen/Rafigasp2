@@ -74,6 +74,9 @@ body{touch-action:pan-x pan-y}
 .marca-dagua{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;z-index:1;opacity:0.16}
 .marca-dagua b{color:#D4AF37;font-size:42px;letter-spacing:6px;text-align:center;line-height:1;text-shadow:0 0 10px rgba(212,175,55,0.3)}
 .marca-dagua span{color:#D4AF37;font-size:12px;letter-spacing:6px;text-align:center}
+#neveMesa{position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;text-align:center;line-height:1;padding:2px 4px}
+#neveMesa .neve-pilha{font-size:26px;line-height:1.1;letter-spacing:1px;filter:drop-shadow(0 0 4px #fff)}
+#neveMesa .neve-texto{font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,0.6);display:inline-block;padding:2px 8px;border-radius:10px;margin-top:2px}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
@@ -195,7 +198,7 @@ body{touch-action:pan-x pan-y}
 </div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO 🎅<small id="histQtd">0 números</small></button></div>
-<div class="mesa"><div class="marca-dagua"><b>RAFIGASP 🎄</b><span>COACH DA ROLETA</span></div><div class="grid-mesa" id="gridMesa"></div></div>
+<div class="mesa"><div class="marca-dagua"><b>RAFIGASP 🎄</b><span>COACH DA ROLETA</span></div><div class="grid-mesa" id="gridMesa"></div><div id="neveMesa"></div></div>
 </div>
 </div></div>
 <div class="zoomInfo" id="zoomInfo"></div>
@@ -352,8 +355,10 @@ let linhas=[];
 for(let i=0;i<grupos.length;i+=3){ linhas.push(grupos.slice(i,i+3)); }
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
-let linhaHtml=linha.map((g)=>{
-let bolas=g.map(o=>{
+let linhaInv=[...linha].reverse();
+let linhaHtml=linhaInv.map((g)=>{
+let gInv=[...g].reverse();
+let bolas=gInv.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
@@ -702,10 +707,19 @@ function fecharPistaEAplicar(){ fecharPista(); render(); }
 let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 let undoStack=[];
 function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,numeroTravado,amarelosCongelados:[],laranjasFixos:[],ultimoCongelado,esperarProximoConjunto,ultimaAposta:[...ultimaAposta],fechandoAposZero,esperandoNovoGatilho,pausadoEsperandoProximo,gatilhosPorLinha:[...gatilhosPorLinha],gatilhoAtual,apostaDaLinha:[...apostaDaLinha]})); if(undoStack.length>100) undoStack.shift(); }
+function qtdNeveMesa(){
+let marcados=getNumerosMarcados();
+let q=0;
+for(let i=marcados.length-1;i>=0;i--){ if(marcados[i].r==='ERRO') q++; else break; }
+return q;
+}
 function render(){
 let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+let qNeve=qtdNeveMesa();
+let neveEl=document.getElementById('neveMesa');
+if(neveEl){ if(qNeve===0){ neveEl.innerHTML=''; } else { neveEl.innerHTML='<div class="neve-pilha">'+'❄️'.repeat(Math.min(qNeve,20))+'</div><div class="neve-texto">❄️ NEVE: '+qNeve+' erro(s) sem acertar - quando acertar limpa tudo</div>'; } }
 let jogarBox=document.getElementById('jogarBox');
 let histTopo=document.getElementById('histTopo');
 let trio=getTrioDoConjunto();
