@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - PARA DE PISCAR NO 1 ERRO</title>
+<title>RAFIGASP2 - 2 EM 2 PA PISCA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -185,9 +185,6 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
-.bola-x.piscar-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);color:#FFFF00;animation:piscarAmarelo 0.8s infinite}
-.bola9.piscar-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);animation:piscarAmarelo 0.8s infinite}
-.proximo-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 16px #FFFF00, inset 0 0 12px rgba(255,255,0,0.6);animation:piscarAmarelo 0.8s infinite}
 .cell-mesa.to1.piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
 .cell-mesa.to1.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 .cell-mesa.num-piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
@@ -336,17 +333,30 @@ let linhas=[];
 for(let i=0;i<grupos.length;i+=2){ linhas.push(grupos.slice(i,i+2)); }
 return {lista,grupos,linhas};
 }
-function piscaAmareloHisto4(){
-let lista=getListaHisto4();
-if(lista.length===0) return false;
-let ultimo=lista[lista.length-1];
-return ultimo.r==='ERRO';
-}
 function piscaUnico(){
-return {ativo:false,cor:'',colunas:[],par:null};
+if(pausadoEsperandoProximo || esperandoNovoGatilho) return {ativo:false,cor:'',colunas:[],par:null};
+if(histClique.length===0) return {ativo:false,cor:'',colunas:[],par:null};
+let ultimo=histClique[histClique.length-1];
+if(!ehPar(ultimo)) return {ativo:false,cor:'',colunas:[],par:null};
+let pars=histClique.filter(n=>ehPar(n));
+let idxPar=pars.length-1;
+let posNoPar=idxPar%2;
+let cols=MAPA_AZUL[ultimo]||[];
+if(cols.length===0) return {ativo:false,cor:'',colunas:[],par:null};
+let segundoNumeroEhPa=false;
+if(histClique.length>=2 && ehPar(histClique[histClique.length-2])){
+segundoNumeroEhPa=true;
 }
-function bolaOuX(o,amarelo){
-if(!o) return '<div class="bola-x '+(amarelo?'piscar-amarelo':'')+'">X</div>';
+if(posNoPar===1 && !segundoNumeroEhPa){
+let lista=getListaHisto4();
+let primeiroDoPar=lista[lista.length-2];
+if(primeiroDoPar && primeiroDoPar.r==='CERTO') return {ativo:false,cor:'',colunas:[],par:null,acertou:true};
+}
+let corG=(idxPar%2===0)?'azul':'vermelho';
+return {ativo:true,cor:corG,colunas:cols,par:ultimo, tentativa:posNoPar+1, segundoPa:segundoNumeroEhPa};
+}
+function bolaOuX(o){
+if(!o) return '<div class="bola-x">X</div>';
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }
@@ -413,7 +423,6 @@ return '<div class="histo-bloco" style="background:#111;border:2px solid #333;bo
 function montarHisto4HTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-let piscaAm=piscaAmareloHisto4();
 if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - 2 EM 2 - 2 conjuntos de 2 = 4 e desce</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Ainda não saiu par com próximo número.</div></div>';
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
@@ -431,37 +440,26 @@ return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
 return '<div class="linha9h4">'+linhaHtml+'</div>';
 }).join('');
-let proximoHtml='';
-if(piscaAm){
-proximoHtml='<div style="margin-top:10px;text-align:center"><span style="color:#FFFF00;font-size:12px;font-weight:900">⚠️ ERRO - PRÓXIMO PISCA AMARELO:</span> <span class="bola-x piscar-amarelo" style="display:inline-flex;vertical-align:middle">X</span></div>';
-}
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - 2 EM 2 - 2 conjuntos de 2 = 4 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div>'+proximoHtml+'</div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 HISTO 4 - 2 EM 2 - 2 conjuntos de 2 = 4 e desce</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarMomentoJogarHTML(){
 let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V21 - HISTO 4 2 EM 2</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V24 - 2 EM 2, 2º PA JÁ PISCA</b><div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem número no HISTO 4 ainda.</div></div>';
 let linhasOrdem=[...linhas].reverse();
-let piscaAm=piscaAmareloHisto4();
-let jaUsouAmarelo=false;
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
 let azulVals=linhaDisplay.map(g=>g[0]).filter(Boolean);
 let vermelhoVals=linhaDisplay.map(g=>g[1]).filter(Boolean);
 while(azulVals.length<2) azulVals.unshift(null);
 while(vermelhoVals.length<2) vermelhoVals.unshift(null);
-let azulHtml=azulVals.map(o=>{
-if(!o && piscaAm && !jaUsouAmarelo){ jaUsouAmarelo=true; return bolaOuX(null,true); }
-return bolaOuX(o,false);
-}).join('');
-let vermHtml=vermelhoVals.map(o=>{
-if(!o && piscaAm && !jaUsouAmarelo){ jaUsouAmarelo=true; return bolaOuX(null,true); }
-return bolaOuX(o,false);
-}).join('');
+let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
+let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-let status=piscaAm?'<span style="color:#FFFF00;font-size:12px"> ● ÚLTIMO FOI ERRO ✕ - PRÓXIMO X PISCA AMARELO NO HISTO 4 2 EM 2</span>':'<span style="color:#888;font-size:12px"> ● MESA SEM PISCAR - HISTO 4 2 EM 2 - SÓ PISCA AMARELO DEPOIS DE ERRO</span>';
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V21 - HISTO 4 2 EM 2</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 2 bolas &nbsp;|&nbsp; VERMELHA = 2 bolas - X = ainda não veio - AMARELO = depois de erro</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+let pc=piscaUnico();
+let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PA ('+pc.par+') SAIU - PISCA COL '+pc.colunas.join('/')+' '+pc.cor.toUpperCase()+' '+(pc.segundoPa?' - 2º NÚMERO ERA PA, JÁ É PRÓXIMA JOGADA':' - '+pc.tentativa+'ª DO PAR 2 EM 2')+'</span>':'<span style="color:#888;font-size:12px"> ● SEM PISCA - ESPERA PA / 1ª ACERTOU, 2ª NÃO PISCA</span>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V24 - 2 EM 2, 2º PA JÁ PISCA</b> '+status+'<span style="color:#888;font-size:11px"> AZUL = 2 bolas &nbsp;|&nbsp; VERMELHA = 2 bolas - X = ainda não veio</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -800,7 +798,7 @@ let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PA
 let pcTop=piscaUnico();
 if(pcTop.ativo){
   jogarBox.innerHTML='<div class="jogar-num">('+pcTop.par+')</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+' '+pcTop.cor.toUpperCase()+'</b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">PISCANDO '+pcTop.cor.toUpperCase()+' ('+pcTop.par+') COL '+pcTop.colunas.join('/')+' - SÓ 1 COR</div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">PA ('+pcTop.par+') - PISCA COL '+pcTop.colunas.join('/')+' '+pcTop.cor.toUpperCase()+' '+(pcTop.segundoPa?' - 2º ERA PA, JÁ É PRÓXIMA':' - '+pcTop.tentativa+'ª DO PAR 2 EM 2')+'</div>';
 } else if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
