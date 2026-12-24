@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - TRAVA 2 COLUNAS</title>
+<title>RAFIGASP2 - PISCA SO NO ERRO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -379,9 +379,12 @@ return {lista,grupos,linhas};
 }
 function piscaUnico(){
 let s=simulacaoTrava();
-if(s.apostando){
+if(s.apostando && s.streak>=1){
 let valor=0.10*(s.streak+1); if(valor>0.40) valor=0.40;
 return {ativo:true,cor:'azul',colunas:[...s.travas],par:s.ultimoPar, tentativa:1, segundoPa:false, aposta:valor, contra:s.travas[0], modo:'ENTRA'};
+}
+if(s.apostando){
+return {ativo:false,cor:'',colunas:[...s.travas],par:s.ultimoPar, travado:true, travada:s.travas.join('/'), aposta:0.10, modo:'ENTRA_SEM_PISCA'};
 }
 if(s.travas.length===1){
 return {ativo:false,cor:'',colunas:[...s.travas],par:s.ultimoPar, travado:true, travada:s.travas[0], aposta:0.10, modo:'TRAVA'};
@@ -481,8 +484,8 @@ let lista=d.lista; let linhas=d.linhas;
 let s=simulacaoTrava();
 let travadasTxt=s.travas.length>0?'TRAVADAS: COL '+s.travas.join('/'):'NENHUMA TRAVA';
 let ap=apostaAtualContra();
-let status=s.apostando?'<span style="color:#00FF00;font-size:12px"> ● ENTRA COL '+s.travas.join('/')+' - APOSTA R$ '+ap.valor.toFixed(2).replace(".",",")+' - '+travadasTxt+'</span>':s.travas.length===1?'<span style="color:#FFFF00;font-size:12px"> ● TRAVADO COL '+s.travas[0]+' - ESPERA OUTRO PA DIFERENTE</span>':'<span style="color:#888;font-size:12px"> ● SEM TRAVA - ESPERA 1º PA</span>';
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V31 - TRAVA 2 COLUNAS</b> '+status+'<div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem entrada ainda. Ex: 2 trava 3, 34 trava 1, entra 1/3.</div></div>';
+let status=s.apostando && s.streak>=1?'<span style="color:#00FF00;font-size:12px"> ● PISCA! ENTRA COL '+s.travas.join('/')+' - APOSTA R$ '+ap.valor.toFixed(2).replace(".",",")+' - '+travadasTxt+'</span>':s.apostando?'<span style="color:#FFFF00;font-size:12px"> ● ENTRA COL '+s.travas.join('/')+' - R$ 0,10 SEM PISCA - ESPERA ERRO PRA PISCAR</span>':s.travas.length===1?'<span style="color:#FFFF00;font-size:12px"> ● TRAVADO COL '+s.travas[0]+' - ESPERA OUTRO PA DIFERENTE</span>':'<span style="color:#888;font-size:12px"> ● SEM TRAVA - ESPERA 1º PA</span>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V32 - PISCA SÓ NO ERRO</b> '+status+'<div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem entrada ainda. Ex: 2 trava 3, 34 trava 1, entra 1/3 de 0,10 sem pisca, errou pisca pra 0,20.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -494,7 +497,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V31 - TRAVA 2 COLUNAS</b> '+status+'<span style="color:#888;font-size:11px"> Progressão 0,10 / 0,20 / 0,30 / 0,40 - Acertou zera trava</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V32 - PISCA SÓ NO ERRO</b> '+status+'<span style="color:#888;font-size:11px"> Progressão 0,10 / 0,20 / 0,30 / 0,40 - Acertou zera trava</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -833,11 +836,11 @@ let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PA
 let pcTop=piscaUnico();
 let simTop=simulacaoTrava();
 if(pcTop.ativo){
-  jogarBox.innerHTML='<div class="jogar-num">ENTRA</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+'<br><span style="font-size:16px;color:#FFFF00">R$ '+pcTop.aposta.toFixed(2).replace(".",",")+'</span></b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">ENTRA COL '+pcTop.colunas.join('/')+' - APOSTA R$ '+pcTop.aposta.toFixed(2).replace(".",",")+' - TRAVAS '+simTop.travas.join('/')+'</div>';
+  jogarBox.innerHTML='<div class="jogar-num">PISCA</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+'<br><span style="font-size:16px;color:#FFFF00">R$ '+pcTop.aposta.toFixed(2).replace(".",",")+'</span></b></div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">PISCA! ENTRA COL '+pcTop.colunas.join('/')+' - APOSTA R$ '+pcTop.aposta.toFixed(2).replace(".",",")+' - ERROU, AGORA PISCA</div>';
 } else if(pcTop.travado){
   jogarBox.innerHTML='<div class="jogar-num">🔒</div><div class="jogar-col"><b>TRAVADO<br>COL '+pcTop.travada+'</b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">🔒 TRAVADO COL '+pcTop.travada+' - ESPERA OUTRO PA DIFERENTE</div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">🔒 TRAVADO COL '+pcTop.travada+' - SEM PISCA - '+ (simTop.apostando ? 'ENTRA 0,10 SEM PISCA' : 'ESPERA OUTRO PA') +'</div>';
 } else if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
