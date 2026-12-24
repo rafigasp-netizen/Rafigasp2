@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - PISCA SO NO ERRO V33</title>
+<title>RAFIGASP2 - SEM ACENDER V35</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -86,15 +86,6 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
-.cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-@keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-.cell-mesa.piscar-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.5);z-index:2;animation:piscarVerde 0.8s infinite}
-@keyframes piscarVerde{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-.cell-mesa.piscar-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 14px #FFFF00, inset 0 0 12px rgba(255,255,0,0.5);z-index:2;animation:piscarAmarelo 0.8s infinite}
-@keyframes piscarAmarelo{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-.cell-mesa.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);z-index:2;animation:piscarVermelho 0.8s infinite}
-@keyframes piscarVermelho{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-.cell-mesa.travada{border:3px solid #FFFF00!important;box-shadow:none !important;animation:none !important;opacity:1 !important;transform:none !important}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
@@ -104,10 +95,6 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
-.pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
-.pista-num.piscar-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00, inset 0 0 12px rgba(0,255,0,0.6);z-index:2;animation:piscarVerde 0.8s infinite}
-.pista-num.piscar-amarelo{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscarAmarelo 0.8s infinite}
-.pista-num.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.6);z-index:2;animation:piscarVermelho 0.8s infinite}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -186,10 +173,6 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
-.cell-mesa.to1.piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
-.cell-mesa.to1.piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
-.cell-mesa.num-piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
-.cell-mesa.num-piscar-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 14px #FF0000, inset 0 0 12px rgba(255,0,0,0.5);animation:piscarVermelho 0.8s infinite}
 </style>
 </head>
 <body>
@@ -379,17 +362,7 @@ return {lista,grupos,linhas};
 }
 function piscaUnico(){
 let s=simulacaoTrava();
-if(s.apostando && s.streak>=1){
-let valor=0.10*(s.streak+1); if(valor>0.40) valor=0.40;
-return {ativo:true,cor:'azul',colunas:[...s.travas],par:s.ultimoPar, tentativa:1, segundoPa:false, aposta:valor, contra:s.travas[0], modo:'ENTRA'};
-}
-if(s.apostando){
-return {ativo:false,cor:'',colunas:[...s.travas],par:s.ultimoPar, travado:true, travada:s.travas.join('/'), aposta:0.10, modo:'ENTRA_SEM_PISCA'};
-}
-if(s.travas.length===1){
-return {ativo:false,cor:'',colunas:[...s.travas],par:s.ultimoPar, travado:true, travada:s.travas[0], aposta:0.10, modo:'TRAVA'};
-}
-return {ativo:false,cor:'',colunas:[],par:null};
+return {ativo:false,cor:'',colunas:[],par:s.ultimoPar, travado:false, travada:'', aposta:0.10, modo:'SEM_ACENDER'};
 }
 function bolaOuX(o){
 if(!o) return '<div class="bola-x">X</div>';
@@ -484,8 +457,8 @@ let lista=d.lista; let linhas=d.linhas;
 let s=simulacaoTrava();
 let travadasTxt=s.travas.length>0?'TRAVADAS: COL '+s.travas.join('/'):'NENHUMA TRAVA';
 let ap=apostaAtualContra();
-let status=s.apostando && s.streak>=1?'<span style="color:#00FF00;font-size:12px"> ● PISCA! ENTRA COL '+s.travas.join('/')+' - APOSTA R$ '+ap.valor.toFixed(2).replace(".",",")+' - '+travadasTxt+'</span>':s.apostando?'<span style="color:#FFFF00;font-size:12px"> ● ENTRA COL '+s.travas.join('/')+' - R$ 0,10 SEM PISCA - ESPERA ERRO PRA PISCAR</span>':s.travas.length===1?'<span style="color:#FFFF00;font-size:12px"> ● TRAVADO COL '+s.travas[0]+' - ESPERA OUTRO PA DIFERENTE</span>':'<span style="color:#888;font-size:12px"> ● SEM TRAVA - ESPERA 1º PA</span>';
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V33 - PISCA SÓ NO ERRO</b> '+status+'<div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem entrada ainda. Ex: 2 trava 3, 34 trava 1, entra 1/3 de 0,10 sem pisca, errou pisca pra 0,20.</div></div>';
+let status=s.apostando?'<span style="color:#FFFF00;font-size:12px"> ● ENTRA COL '+s.travas.join('/')+' - APOSTA R$ '+ap.valor.toFixed(2).replace(".",",")+' - SEM ACENDER - '+travadasTxt+'</span>':s.travas.length===1?'<span style="color:#FFFF00;font-size:12px"> ● TRAVADO COL '+s.travas[0]+' - ESPERA OUTRO PA DIFERENTE - SEM ACENDER</span>':'<span style="color:#888;font-size:12px"> ● SEM TRAVA - ESPERA 1º PA - SEM ACENDER</span>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V35 - SEM ACENDER</b> '+status+'<div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem entrada ainda. Ex: 2 trava 3, 34 trava 1, entra 1/3 de 0,10. Nada acende.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -497,7 +470,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V33 - PISCA SÓ NO ERRO</b> '+status+'<span style="color:#888;font-size:11px"> Progressão 0,10 / 0,20 / 0,30 / 0,40 - Acertou zera trava</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V35 - SEM ACENDER</b> '+status+'<span style="color:#888;font-size:11px"> Progressão 0,10 / 0,20 / 0,30 / 0,40 - Acertou zera trava - Nada acende</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -833,14 +806,14 @@ let jaAcertouTrio=trioAtualTemAcerto();
 let jaAcertouConj=conjuntoAtualTemAcerto();
 let bloqueiaFechado=conjuntoFechadoTeveAcertoBloqueia();
 let badge=pausadoEsperandoProximo?'<span class="tentativa-badge pausa">⏸️ PAUSADO - ESPERA PRÓXIMO NÚMERO</span>':esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(trioEmAndamento()?'<span class="tentativa-badge espera">TRIO EM ANDAMENTO - SEM PISCAR</span>':(errosTrioAtualEmbaixo()>=1?'<span class="tentativa-badge espera">ERRO EMBAIXO - SEM PISCAR</span>':(esperarProximoConjunto||jaAcertouTrio||jaAcertouConj||bloqueiaFechado||fechandoAposZero)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(!temJogadaAtivaEmbaixo()?'<span class="tentativa-badge espera">ESPERANDO NOVA JOGADA EMBAIXO</span>':(trio===1?'<span class="tentativa-badge t1">1º TRIO - VERDE</span>':trio===2?'<span class="tentativa-badge t2">2º TRIO - AMARELO</span>':'<span class="tentativa-badge t3">3º TRIO - VERMELHO</span>'))));
-let pcTop=piscaUnico();
 let simTop=simulacaoTrava();
-if(pcTop.ativo){
-  jogarBox.innerHTML='<div class="jogar-num">PISCA</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+'<br><span style="font-size:16px;color:#FFFF00">R$ '+pcTop.aposta.toFixed(2).replace(".",",")+'</span></b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">PISCA! ENTRA COL '+pcTop.colunas.join('/')+' - APOSTA R$ '+pcTop.aposta.toFixed(2).replace(".",",")+' - ERROU, AGORA PISCA</div>';
-} else if(pcTop.travado){
-  jogarBox.innerHTML='<div class="jogar-num">🔒</div><div class="jogar-col"><b>TRAVADO<br>COL '+pcTop.travada+'</b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">🔒 TRAVADO COL '+pcTop.travada+' - SEM PISCA - '+ (simTop.apostando ? 'ENTRA 0,10 SEM PISCA' : 'ESPERA OUTRO PA') +'</div>';
+let apTop=apostaAtualContra();
+if(simTop.apostando){
+  jogarBox.innerHTML='<div class="jogar-num">ENTRA</div><div class="jogar-col"><b>COL '+simTop.travas.join('/')+'<br><span style="font-size:16px;color:#FFFF00">R$ '+apTop.valor.toFixed(2).replace(".",",")+'</span></b></div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">ENTRA COL '+simTop.travas.join('/')+' - R$ '+apTop.valor.toFixed(2).replace(".",",")+' - SEM ACENDER</div>';
+} else if(simTop.travas.length===1){
+  jogarBox.innerHTML='<div class="jogar-num">🔒</div><div class="jogar-col"><b>TRAVADO<br>COL '+simTop.travas[0]+'</b></div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">TRAVADO COL '+simTop.travas[0]+' - ESPERA OUTRO PA - SEM ACENDER</div>';
 } else if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
@@ -849,7 +822,7 @@ if(pcTop.ativo){
   jogarBox.innerHTML='<div class="jogar-num">('+numeroTravado+')</div><div class="jogar-col"><b>'+cols+'</b></div>';
   let h = historicoDoNumero(numeroTravado);
   if(h.length===0){
-    histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ('+numeroTravado+') - '+badge+'</div><div class="hist-topo-vazio">Sem histórico do '+numeroTravado+' ainda</div>';
+    histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ('+numeroTravado+') - '+badge+'</div><div class="hist-vazio">Sem histórico do '+numeroTravado+' ainda</div>';
   } else {
     let certos = h.filter(x=>x.acertou).length;
     let erros = h.length - certos;
@@ -862,11 +835,10 @@ let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
 let colDasLinhas=[3,2,1];
 let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-let pc=piscaUnico();
 linhas.forEach((linha,idxLinha)=>{ 
 let colLinha=colDasLinhas[idxLinha];
-linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n); if(pc.ativo && pc.colunas.includes(colLinha)) d.classList.add('num-piscar-azul'); if(pc.travado && pc.colunas.includes(colLinha)) d.classList.add('travada'); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); 
-let t2=document.createElement('div'); t2.className='cell-mesa to1'; if(pc.ativo && pc.colunas.includes(colLinha)) t2.classList.add('piscar-azul'); if(pc.travado && pc.colunas.includes(colLinha)) t2.classList.add('travada'); t2.innerText='2 to 1'; grid.appendChild(t2); });
+linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); 
+let t2=document.createElement('div'); t2.className='cell-mesa to1'; t2.innerText='2 to 1'; grid.appendChild(t2); });
 if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
