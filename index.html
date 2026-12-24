@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - CONTRARIO DO HISTO 4 V37</title>
+<title>RAFIGASP2 - HISTO 1 EM PE V38</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -171,12 +171,14 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .tentativa-badge.pausa{background:#FF9800;color:#000}
 .grupo3{display:flex;gap:4px;background:#222;border:1px solid #444;border-radius:20px;padding:3px}
 .grupo3.atual{border:2px solid #00E5FF !important;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.grupo3-col{display:flex;flex-direction:column;gap:4px;background:#222;border:1px solid #444;border-radius:20px;padding:3px;align-items:center}
 .histo-bloco{border:2px solid #333 !important;box-shadow:none !important;animation:none !important}
 .linha9h4{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .grupo-azul{display:flex;gap:4px;background:#001a2a;border:3px solid #00E5FF;border-radius:20px;padding:3px}
 .grupo-vermelho{display:flex;gap:4px;background:#2a0000;border:3px solid #FF0000;border-radius:20px;padding:3px}
 .linha-momento{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;align-items:center;margin-bottom:8px}
 .bola-x{width:38px;height:38px;border-radius:50%;border:2px dashed #777;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;color:#888;background:#111}
+.histo-colunas{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start}
 </style>
 </head>
 <body>
@@ -436,12 +438,18 @@ if(lista.length===0) return '<div class="histo-bloco" style="background:#111;bor
 let certos=lista.filter(x=>x.r==='CERTO').length;
 let erros=lista.filter(x=>x.r==='ERRO').length;
 let p=placarDepoisErros(lista);
-let ordem=[...lista].reverse();
-let bolas=ordem.map(o=>{
+let grupos=[];
+for(let i=0;i<lista.length;i+=3){ grupos.push(lista.slice(i,i+3)); }
+let gruposOrdem=[...grupos].reverse();
+let gruposHtml=gruposOrdem.map((g)=>{
+let gInv=[...g].reverse();
+let bolas=gInv.map(o=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 return '<div class="bola9 '+cor(o.n)+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div class="linha9-pares">'+bolas+'</div></div>';
+return '<div class="grupo3-col">'+bolas+'</div>';
+}).join('');
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+lista.length+' números</span>'+htmlDepoisErros(p)+'<div style="height:8px"></div><div class="histo-colunas">'+gruposHtml+'</div></div>';
 }
 function montarHisto4HTML(){
 let d=getLinhasHisto4();
@@ -473,7 +481,7 @@ let pc=piscaUnico();
 let ap=apostaAtualContra();
 let ultimoH4=lista.length>0?lista[lista.length-1].n:'-';
 let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCA! ÚLTIMO HISTO 4 = '+pc.par+' (COL '+colunaDe(pc.par)+') → CONTRÁRIO = ENTRA COL '+pc.colunas.join('/')+' - R$ '+ap.valor.toFixed(2).replace(".",",")+'</span>':'<span style="color:#888;font-size:12px"> ● HISTO 4: '+lista.length+' - ÚLTIMO HISTO 4 = '+ultimoH4+' - FALTA '+(4-(lista.length%4))+' PRA FECHAR 4 - SEM PISCA</span>';
-if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V37 - CONTRÁRIO DO HISTO 4</b> '+status+'<div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem entrada ainda. Fecha 4 no HISTO 4, último número manda ao contrário.</div></div>';
+if(lista.length===0) return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V38 - HISTO 1 EM PÉ</b> '+status+'<div style="height:8px"></div><div class="hist-vazio" style="padding:10px">Sem entrada ainda. Fecha 4 no HISTO 4, último número manda ao contrário.</div></div>';
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -485,10 +493,10 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V37 - CONTRÁRIO DO HISTO 4</b> '+status+'<span style="color:#888;font-size:11px"> Ex: HISTO 4 último = 3 (COL 3) → pisca 1/2 | último = 4 (COL 1) → pisca 2/3 - Progressão 0,10 / 0,20 / 0,30 / 0,40</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V38 - HISTO 1 EM PÉ</b> '+status+'<span style="color:#888;font-size:11px"> Ex: HISTO 4 último = 3 (COL 3) → pisca 1/2 | último = 4 (COL 1) → pisca 2/3 - Progressão 0,10 / 0,20 / 0,30 / 0,40</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
-return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
+return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
 }
 function conjuntoAtualTemAcerto(){
 let primeiros=getPrimeiros();
