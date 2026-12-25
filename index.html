@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V24 CADA ABA</title>
+<title>RAFIGASP2 - V25 SE CERTO PARA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -67,7 +67,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V24 - CADA ABA SEU DEBAIXO 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ DA 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V25 - SE CERTO PARA NA HORA 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ DA 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -165,8 +165,6 @@ let c=[];
 for(let i=0;i<seq.length;i+=3){c.push(seq.slice(i,i+3));}
 return c;
 }
-// V24 - CADA ABA OLHA SEU PROPRIO DEBAIXO
-// Aba 1: pos da jogada atual. Debaixo = grupo anterior na mesma pos. So pisca se esse debaixo foi erro contra o grupo anterior a ele.
 function erroAba1NestaJogada(grupos){
 if(grupos.length<3) return null;
 let atual=grupos[grupos.length-1];
@@ -179,60 +177,38 @@ if(debaixo===undefined) return null;
 if(ehAcerto(debaixo,antAnt.depois[pos])!==false) return null;
 return debaixo;
 }
-// Aba 2: olha o proprio conjunto da Aba 2. Pos = onde vai entrar o proximo numero na Aba 2.
-// Debaixo = conjunto anterior da Aba 2 na mesma pos. So pisca se esse debaixo foi ✕ na Aba 2.
 function erroAba2NestaJogada(seq2){
 if(!seq2.length) return null;
 let conjs=conjuntosDeSeq(seq2);
 let ultimo=conjs[conjs.length-1];
-let pos;
-let debaixoItem=null;
-if(ultimo.length<3){
-// Ainda formando: proxima entrada vai na pos = ultimo.length
-pos=ultimo.length;
-if(conjs.length>=2){ debaixoItem=conjs[conjs.length-2][pos]; }
-else { return null; }
-} else {
-// Conjunto fechou: proxima entrada vai abrir novo conjunto na pos 0, debaixo = ultimo[0]
-pos=0;
-debaixoItem=ultimo[0];
-}
+let pos;let debaixoItem=null;
+if(ultimo.length<3){pos=ultimo.length;if(conjs.length>=2){debaixoItem=conjs[conjs.length-2][pos];}else{return null;}}
+else{pos=0;debaixoItem=ultimo[0];}
 if(!debaixoItem) return null;
 if(debaixoItem.res!==false) return null;
 return debaixoItem.num;
 }
-// Aba 3: mesma regra, mas olhando a propria Aba 3.
 function erroAba3NestaJogada(seq3){
 if(!seq3.length) return null;
 let conjs=conjuntosDeSeq(seq3);
 let ultimo=conjs[conjs.length-1];
-let pos;
-let debaixoItem=null;
-if(ultimo.length<3){
-pos=ultimo.length;
-if(conjs.length>=2){ debaixoItem=conjs[conjs.length-2][pos]; }
-else { return null; }
-} else {
-pos=0;
-debaixoItem=ultimo[0];
-}
+let pos;let debaixoItem=null;
+if(ultimo.length<3){pos=ultimo.length;if(conjs.length>=2){debaixoItem=conjs[conjs.length-2][pos];}else{return null;}}
+else{pos=0;debaixoItem=ultimo[0];}
 if(!debaixoItem) return null;
 if(debaixoItem.res!==false) return null;
 return debaixoItem.num;
 }
-function jaAcertouAba1(grupos){
+// V25 - TRAVA FORTE: se o ultimo numero que entrou na aba foi ✓, para o pisca dessa aba na hora
+function ultimoVeioCertoSeq(seq){if(!seq.length) return false;return seq[seq.length-1].res===true;}
+function ultimoVeioCertoAba1(grupos){
 if(grupos.length<2) return false;
 let atual=grupos[grupos.length-1];
 let ant=grupos[grupos.length-2];
-for(let k=0;k<atual.depois.length;k++){if(ehAcerto(atual.depois[k],ant.depois[k])===true) return true;}
-return false;
-}
-function jaAcertouConjuntoAtual(seq){
-if(!seq.length) return false;
-let resto=seq.length%3;
-let ultimoConj = resto===0 ? seq.slice(-3) : seq.slice(-resto);
-for(let it of ultimoConj){if(it.res===true) return true;}
-return false;
+if(!atual.depois.length) return false;
+let ultimoNum=atual.depois[atual.depois.length-1];
+let debaixo=ant.depois[atual.depois.length-1];
+return ehAcerto(ultimoNum,debaixo)===true;
 }
 function render(){
 let esq=[...histClique].reverse().slice(0,12);
@@ -263,18 +239,21 @@ let seq3=seqNovaAbaDaSegunda(conjuntos2);
 let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
 if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde','pisca-amarelo','pisca-vermelho'));
-let erro1=erroAba1NestaJogada(grupos);
-let erro2=erroAba2NestaJogada(seq2);
-let erro3=erroAba3NestaJogada(seq3);
-let paraVerde=jaAcertouAba1(grupos);
-let paraAmarelo=jaAcertouConjuntoAtual(seq2);
-let paraVermelho=jaAcertouConjuntoAtual(seq3);
+if(piscaTimer) clearTimeout(piscaTimer);
+// V25 - trava forte por ultimo certo
+let paraVerde=ultimoVeioCertoAba1(grupos);
+let paraAmarelo=ultimoVeioCertoSeq(seq2);
+let paraVermelho=ultimoVeioCertoSeq(seq3);
+// Se parou por acerto, limpa a chave pra nao voltar a piscar sozinho
+if(paraVerde||paraAmarelo||paraVermelho){ultimoPiscaKey='travado-'+histClique.length;}
+let erro1=paraVerde?null:erroAba1NestaJogada(grupos);
+let erro2=paraAmarelo?null:erroAba2NestaJogada(seq2);
+let erro3=paraVermelho?null:erroAba3NestaJogada(seq3);
 let linhasBar=[];
 let piscaKey = (erro1+'|'+erro2+'|'+erro3+'|'+histClique.length);
 let devePiscarAgora = piscaKey!==ultimoPiscaKey && (erro1!==null||erro2!==null||erro3!==null);
 if(devePiscarAgora){ ultimoPiscaKey=piscaKey; }
-function piscaMesa(erro,classe,parar){
-if(parar) return null;
+function piscaMesa(erro,classe){
 if(!devePiscarAgora) return null;
 if(erro===null||erro===undefined||erro===0) return null;
 let colDeb=colunaDe(erro);
@@ -287,15 +266,17 @@ if(contra.includes(3)) nums=nums.concat(COL3);
 nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2 && !el2.classList.contains('pisca-vermelho') && !el2.classList.contains('pisca-amarelo') && !el2.classList.contains('pisca-verde')) el2.classList.add(classe);});
 return {erro:erro,contra:contra};
 }
-let r1=piscaMesa(erro1,'pisca-verde',paraVerde);
-let r2=piscaMesa(erro2,'pisca-amarelo',paraAmarelo);
-let r3=piscaMesa(erro3,'pisca-vermelho',paraVermelho);
+let r1=piscaMesa(erro1,'pisca-verde');
+let r2=piscaMesa(erro2,'pisca-amarelo');
+let r3=piscaMesa(erro3,'pisca-vermelho');
 if(r1) linhasBar.push('<div class="linha-verde">● VERDE - ABA 1 - DEBAIXO NA ABA 1 ERROU '+r1.erro+' → JOGAR COL '+r1.contra.join(' / ')+'</div>');
+else if(paraVerde) linhasBar.push('<div class="linha-verde">🔒 VERDE - ABA 1 ACERTOU - PAROU</div>');
 if(r2) linhasBar.push('<div class="linha-amarelo">● AMARELO - ABA 2 - DEBAIXO NA ABA 2 ERROU '+r2.erro+' → JOGAR COL '+r2.contra.join(' / ')+'</div>');
+else if(paraAmarelo) linhasBar.push('<div class="linha-amarelo">🔒 AMARELO - ABA 2 ACERTOU - PAROU</div>');
 if(r3) linhasBar.push('<div class="linha-vermelho">● VERMELHO - ABA 3 - DEBAIXO NA ABA 3 ERROU '+r3.erro+' → JOGAR COL '+r3.contra.join(' / ')+'</div>');
+else if(paraVermelho) linhasBar.push('<div class="linha-vermelho">🔒 VERMELHO - ABA 3 ACERTOU - PAROU</div>');
 if(linhasBar.length){bar.className='pisca-bar mostrar';bar.innerHTML=linhasBar.join('');bar.style.display='flex';}
 else{bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
-if(piscaTimer) clearTimeout(piscaTimer);
 if(devePiscarAgora && (r1||r2||r3)){
 piscaTimer=setTimeout(()=>{if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde','pisca-amarelo','pisca-vermelho'));bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';},2500);
 }
