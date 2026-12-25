@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - RESULTADO NOVO EM CIMA V58</title>
+<title>RAFIGASP2 - RESULTADO SÓ SE PISCOU V59</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -231,7 +231,7 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
 <div class="hist-stat-top"><div class="hist-stat-titulo">🎅 Statistics - Separado por Coluna 🎄</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba" id="abaGatilho2" onclick="trocarAbaHist('gatilho2')">Gatilho 2<br><small style="font-size:11px;font-weight:700">2 números</small></div><div class="hist-aba" id="abaGatilho" onclick="trocarAbaHist('gatilho')">Gatilho 3 ★<br><small style="font-size:11px;font-weight:700">PA - PISCA AQUI</small></div><div class="hist-aba" id="abaGatilho4" onclick="trocarAbaHist('gatilho4')">Gatilho 4<br><small style="font-size:11px;font-weight:700">4 números</small></div><div class="hist-aba" id="abaGatilho5" onclick="trocarAbaHist('gatilho5')">Gatilho 5<br><small style="font-size:11px;font-weight:700">5 números</small></div><div class="hist-aba" id="abaResultado" onclick="trocarAbaHist('resultado')">RESULTADO 🎯<br><small style="font-size:11px;font-weight:700">Placar depois da jogada</small></div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba" id="abaGatilho2" onclick="trocarAbaHist('gatilho2')">Gatilho 2<br><small style="font-size:11px;font-weight:700">2 números</small></div><div class="hist-aba" id="abaGatilho" onclick="trocarAbaHist('gatilho')">Gatilho 3 ★<br><small style="font-size:11px;font-weight:700">PA - PISCA AQUI</small></div><div class="hist-aba" id="abaGatilho4" onclick="trocarAbaHist('gatilho4')">Gatilho 4<br><small style="font-size:11px;font-weight:700">4 números</small></div><div class="hist-aba" id="abaGatilho5" onclick="trocarAbaHist('gatilho5')">Gatilho 5<br><small style="font-size:11px;font-weight:700">5 números</small></div><div class="hist-aba" id="abaResultado" onclick="trocarAbaHist('resultado')">RESULTADO 🎯<br><small style="font-size:11px;font-weight:700">Só se piscou - debaixo ✕</small></div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
 </div>
@@ -330,22 +330,33 @@ let colNum=colunaDe(num);
 if(colNum!==0 && contra.includes(colNum)) return '<span class="marca9 c">✓</span>';
 return '<span class="marca9 x">✕</span>';
 }
+function foiPiscaParaJogar(linhas, idxLinha, pos){
+if(idxLinha<2) return false;
+let ant=linhas[idxLinha-1];
+if(!ant || ant.depois[pos]===undefined) return false;
+let debaixo=ant.depois[pos];
+if(debaixo===0) return false;
+let idxAnt=idxLinha-1;
+let marcaDeb=marcaDebajo(linhas, idxAnt, pos, debaixo);
+return marcaDeb.includes('marca9 x');
+}
 function getResultadosDepoisJogada(){
 let linhas=getLinhasGatilhoPA(3);
 let lista=[];
 linhas.forEach((linha,idx)=>{
-if(idx===0) return;
+if(idx<2) return;
 linha.depois.forEach((num,pos)=>{
+if(!foiPiscaParaJogar(linhas, idx, pos)) return;
 let m=marcaDebajo(linhas,idx,pos,num);
-if(m.includes('marca9 c')) lista.push({n:num,pos:pos,gatilho:linha.gatilho,r:'CERTO',marca:m});
-else if(m.includes('marca9 x')) lista.push({n:num,pos:pos,gatilho:linha.gatilho,r:'ERRO',marca:m});
+if(m.includes('marca9 c')) lista.push({n:num,pos:pos,gatilho:linha.gatilho,r:'CERTO',marca:m,debaixo:linhas[idx-1].depois[pos]});
+else if(m.includes('marca9 x')) lista.push({n:num,pos:pos,gatilho:linha.gatilho,r:'ERRO',marca:m,debaixo:linhas[idx-1].depois[pos]});
 });
 });
 return lista;
 }
 function montarResultadoHTML(){
 let res=getResultadosDepoisJogada();
-if(res.length===0) return '<div class="res-box"><b>🎯 RESULTADO - Placar depois da jogada</b><div class="hist-vazio" style="padding:10px">Ainda não tem resultado.<br>Joga 2 linhas de Gatilho 3 pra começar a contar.<br>0 conta como ✓</div></div>';
+if(res.length===0) return '<div class="res-box"><b>🎯 RESULTADO - Só se piscou pra jogar - debaixo foi ✕</b><div class="hist-vazio" style="padding:10px">Ainda não tem jogada de pisca.<br>Precisa de 3 linhas: 1ª cria a marca, 2ª vira debaixo ✕, 3ª é a jogada que pisca.<br>Se debaixo foi ✓ ou 0, não pisca e não conta.<br>0 conta como ✓ quando você joga.</div></div>';
 let certos=res.filter(x=>x.r==='CERTO').length;
 let erros=res.filter(x=>x.r==='ERRO').length;
 let pct=res.length?Math.round(certos/res.length*100):0;
@@ -356,7 +367,7 @@ let e=l.filter(x=>x.r==='ERRO').length;
 return {pos:pos,total:l.length,c:c,e:e,pct:l.length?Math.round(c/l.length*100):0};
 });
 let ultimos=[...res].slice(-10).reverse();
-let ultimosHtml=ultimos.map(x=>'<span class="hist-chip '+(x.r==='CERTO'?'certo':'erro')+'">'+x.n+(x.r==='CERTO'?' ✓':' ✕')+'</span>').join('');
+let ultimosHtml=ultimos.map(x=>'<span class="hist-chip '+(x.r==='CERTO'?'certo':'erro')+'">'+x.n+(x.r==='CERTO'?' ✓':' ✕')+' <small style="font-size:9px">deb '+x.debaixo+' ✕</small></span>').join('');
 let streak=0; let tipo='';
 for(let i=res.length-1;i>=0;i--){
 if(i===res.length-1){ tipo=res[i].r; streak=1; }
@@ -367,16 +378,19 @@ let linhas=getLinhasGatilhoPA(3);
 let linhasComIdx=linhas.map((linha,idx)=>({linha:linha,idx:idx})).reverse();
 let linhasHtml=linhasComIdx.map((item)=>{
 let linha=item.linha; let idx=item.idx;
-if(idx===0) return '';
-let itens=linha.depois.map((num,pos)=>{
+if(idx<2) return '';
+let jogadas=[];
+linha.depois.forEach((num,pos)=>{
+if(!foiPiscaParaJogar(linhas, idx, pos)) return;
 let m=marcaDebajo(linhas,idx,pos,num);
-return '<div class="bola9 '+cor(num)+'">'+num+m+'</div>';
+jogadas.push('<div class="bola9 '+cor(num)+'">'+num+m+'</div>');
+});
+if(jogadas.length===0) return '<div class="linha-gatilho" style="opacity:0.5"><div class="bola-gatilho">('+linha.gatilho+')</div><span style="font-size:11px;color:#888">Sem jogada - debaixo foi ✓, não piscou</span></div>';
+let c=linha.depois.filter((num,pos)=>foiPiscaParaJogar(linhas,idx,pos) && marcaDebajo(linhas,idx,pos,num).includes('marca9 c')).length;
+let e=linha.depois.filter((num,pos)=>foiPiscaParaJogar(linhas,idx,pos) && marcaDebajo(linhas,idx,pos,num).includes('marca9 x')).length;
+return '<div class="linha-gatilho"><div class="bola-gatilho">('+linha.gatilho+')</div>'+jogadas.join('')+'<span style="font-size:11px;color:#888;margin-left:6px">só pisca: <b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></span></div>';
 }).join('');
-let c=linha.depois.filter((num,pos)=>marcaDebajo(linhas,idx,pos,num).includes('marca9 c')).length;
-let e=linha.depois.filter((num,pos)=>marcaDebajo(linhas,idx,pos,num).includes('marca9 x')).length;
-return '<div class="linha-gatilho"><div class="bola-gatilho">('+linha.gatilho+')</div>'+itens+'<span style="font-size:11px;color:#888;margin-left:6px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></span></div>';
-}).join('');
-return '<div class="res-box"><b>🎯 RESULTADO - Placar depois da jogada - Gatilho 3 (0 = ✓) - Novo em cima empurrando pra baixo</b><div class="res-big"><span style="color:#00FF00">'+certos+' ✓</span> <span style="color:#666">/</span> <span style="color:#FF0000">'+erros+' ✕</span></div><div style="text-align:center;color:#aaa;font-size:12px">'+res.length+' jogadas depois do gatilho - <b style="color:#fff">'+pct+'% de acerto</b></div><div style="height:10px"></div><div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#222"><div style="width:'+pct+'%;background:#00FF00"></div><div style="flex:1;background:#FF0000"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px"><span>✓ '+pct+'%</span><span>✕ '+(100-pct)+'%</span></div><div style="text-align:center;margin-top:10px;font-size:13px">Sequência atual: '+(tipo==='CERTO'?'<b style="color:#00FF00">'+streak+' ✓ seguidos</b>':'<b style="color:#FF0000">'+streak+' ✕ seguidos</b>')+'</div></div><div class="res-box"><b>📊 Por posição depois da jogada</b><div class="res-row">'+porPos.map(p=>'<div class="res-card"><span style="font-size:12px;color:#aaa">'+(p.pos+1)+'ª jogada</span><b style="color:#00FF00">'+p.c+' ✓</b><b style="color:#FF0000">'+p.e+' ✕</b><span style="font-size:12px">'+p.pct+'% - '+p.total+' jogadas</span></div>').join('')+'</div></div><div class="res-box"><b>🕒 Últimos 10 resultados (novo → antigo)</b><div style="height:8px"></div><div class="hist-topo-chips" style="flex-wrap:wrap">'+ultimosHtml+'</div></div><div class="res-box"><b>📋 Por gatilho - depois da jogada - NOVO EM CIMA</b><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="res-box"><b>🎯 RESULTADO - Só quando piscou pra jogar - debaixo foi ✕ - 0 = ✓</b><div class="res-big"><span style="color:#00FF00">'+certos+' ✓</span> <span style="color:#666">/</span> <span style="color:#FF0000">'+erros+' ✕</span></div><div style="text-align:center;color:#aaa;font-size:12px">'+res.length+' jogadas de pisca - <b style="color:#fff">'+pct+'% de acerto</b><br><span style="font-size:11px">Não conta número que não piscou</span></div><div style="height:10px"></div><div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#222"><div style="width:'+pct+'%;background:#00FF00"></div><div style="flex:1;background:#FF0000"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px"><span>✓ '+pct+'%</span><span>✕ '+(100-pct)+'%</span></div><div style="text-align:center;margin-top:10px;font-size:13px">Sequência atual: '+(tipo==='CERTO'?'<b style="color:#00FF00">'+streak+' ✓ seguidos</b>':'<b style="color:#FF0000">'+streak+' ✕ seguidos</b>')+'</div></div><div class="res-box"><b>📊 Por posição - só se piscou</b><div class="res-row">'+porPos.map(p=>'<div class="res-card"><span style="font-size:12px;color:#aaa">'+(p.pos+1)+'ª jogada</span><b style="color:#00FF00">'+p.c+' ✓</b><b style="color:#FF0000">'+p.e+' ✕</b><span style="font-size:12px">'+p.pct+'% - '+p.total+' jogadas</span></div>').join('')+'</div></div><div class="res-box"><b>🕒 Últimos 10 resultados de pisca (novo → antigo)</b><div style="height:8px"></div><div class="hist-topo-chips" style="flex-wrap:wrap">'+ultimosHtml+'</div></div><div class="res-box"><b>📋 Por gatilho - só jogada de pisca - NOVO EM CIMA</b><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarGatilhoGenerico(qtd,titulo){
 let linhas=getLinhasGatilhoPA(qtd);
@@ -443,7 +457,7 @@ if(abaHistAtual==='gatilho'){ grid.innerHTML=montarGatilhoPAHTML(); resumo.inner
 if(abaHistAtual==='gatilho2'){ grid.innerHTML=montarGatilho2HTML(); resumo.innerText=getLinhasGatilhoPA2().length+' gatilho(s) PÁ - cada um com 2 números depois'; return; }
 if(abaHistAtual==='gatilho4'){ grid.innerHTML=montarGatilho4HTML(); resumo.innerText=getLinhasGatilhoPA4().length+' gatilho(s) PÁ - cada um com 4 números depois'; return; }
 if(abaHistAtual==='gatilho5'){ grid.innerHTML=montarGatilho5HTML(); resumo.innerText=getLinhasGatilhoPA5().length+' gatilho(s) PÁ - cada um com 5 números depois'; return; }
-if(abaHistAtual==='resultado'){ grid.innerHTML=montarResultadoHTML(); let r=getResultadosDepoisJogada(); resumo.innerText=r.filter(x=>x.r==='CERTO').length+' ✓ / '+r.filter(x=>x.r==='ERRO').length+' ✕ depois da jogada - 0 = ✓'; return; }
+if(abaHistAtual==='resultado'){ grid.innerHTML=montarResultadoHTML(); let r=getResultadosDepoisJogada(); resumo.innerText=r.filter(x=>x.r==='CERTO').length+' ✓ / '+r.filter(x=>x.r==='ERRO').length+' ✕ só jogada de pisca - 0 = ✓'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
@@ -660,7 +674,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V58 - RESULTADO NOVO EM CIMA</b> '+status+'<span style="color:#888;font-size:11px"> Pisca só se o debaixo dessa posição foi ✕</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V59 - RESULTADO SÓ SE PISCOU</b> '+status+'<span style="color:#888;font-size:11px"> Pisca só se o debaixo dessa posição foi ✕</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
