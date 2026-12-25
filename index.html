@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V3 MESA TRAVADA + ABA</title>
+<title>RAFIGASP2 - V4 CONTRARIO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -25,16 +25,22 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;font-size:22px}
 .cell-mesa.to1{background:#888;color:#000;font-size:13px}
+.cell-mesa.pisca{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF;animation:piscaAzul 0.8s infinite}
+@keyframes piscaAzul{0%,100%{opacity:1}50%{opacity:0.4}}
 .faixa-gatilho{background:#111;border:2px solid #D4AF37;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .gatilho-atual{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:18px;font-weight:900}
 .gatilho-atual .lbl{font-size:12px;color:#D4AF37}
-.bola-g{width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.bola-g{width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;position:relative;flex-shrink:0}
 .bola-g.red{background:#b50000}.bola-g.black{background:#222}.bola-g.green{background:#00a000}
 .bola-g.gatilho{border:3px solid #D4AF37;box-shadow:0 0 10px rgba(212,175,55,0.6)}
 .bola-g.x{background:transparent;border:2px dashed #777;color:#888}
+.marca9{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
+.marca9.c{background:#00FF00;color:#000}.marca9.x{background:#FF0000;color:#fff}
 .gatilho-hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#888}
 .gatilho-hist b{color:#fff}
-/* ABA - V3 - SÓ ISSO É NOVO */
+.pisca-bar{background:#001a2a;border:2px solid #00E5FF;border-radius:10px;padding:8px 12px;text-align:center;font-size:16px;font-weight:900;color:#00E5FF;display:none}
+.pisca-bar.mostrar{display:block}
+.pisca-bar.travado{background:#0a1a0a;border-color:#00FF00;color:#00FF00}
 #abaOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:center;justify-content:center;padding:10px}
 #abaOverlay.aberto{display:flex}
 .aba-box{width:min(96vw,700px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
@@ -50,24 +56,41 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V3 - MESA TRAVADA 🔒 + ABA</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V4 - MESA TRAVADA 🔒 + CONTRÁRIO</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
 </div>
+<div class="pisca-bar" id="piscaBar"></div>
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
-<div id="abaOverlay" onclick="if(event.target===this)fecharAba()"><div class="aba-box"><div class="aba-top"><b>📋 NÚMEROS - POR GRUPO</b><div class="aba-fechar" onclick="fecharAba()">✕</div></div><div class="aba-lista" id="abaLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba()">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="abaOverlay" onclick="if(event.target===this)fecharAba()"><div class="aba-box"><div class="aba-top"><b>📋 NÚMEROS - POR GRUPO - ✓ = CAIU NO CONTRÁRIO</b><div class="aba-fechar" onclick="fecharAba()">✕</div></div><div class="aba-lista" id="abaLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba()">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
-let histClique=JSON.parse(localStorage.getItem('hist_v3')||'[]');
+const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
+const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
+const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
+function colunaDe(n){if(n===0)return 0;if(COL1.includes(n))return 1;if(COL2.includes(n))return 2;if(COL3.includes(n))return 3;return 0;}
+function contraDe(col){return [1,2,3].filter(c=>c!==col);}
+function marcaDe(num,debaixo){
+if(num===0) return '<span class="marca9 c">✓</span>';
+if(debaixo===undefined) return '';
+if(debaixo===0) return '<span class="marca9 c">✓</span>';
+let colDeb=colunaDe(debaixo);
+if(colDeb===0) return '';
+let contra=contraDe(colDeb);
+let colNum=colunaDe(num);
+if(contra.includes(colNum)) return '<span class="marca9 c">✓</span>';
+return '<span class="marca9 x">✕</span>';
+}
+let histClique=JSON.parse(localStorage.getItem('hist_v4')||'[]');
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-let z=document.createElement('div');z.className='cell-mesa zero';z.innerText='0';z.style.gridRow='1 / span 3';z.style.gridColumn='1';z.onclick=()=>pick(0);grid.appendChild(z);
+let z=document.createElement('div');z.className='cell-mesa zero';z.innerText='0';z.style.gridRow='1 / span 3';z.style.gridColumn='1';z.onclick=()=>pick(0);z.dataset.num=0;grid.appendChild(z);
 for(let r=0;r<3;r++){
-for(let c=0;c<12;c++){let n=linhas[r][c];let d=document.createElement('div');d.className='cell-mesa '+cor(n);d.innerText=n;d.style.gridRow=(r+1);d.style.gridColumn=(c+2);d.onclick=(()=>{let nn=n;return ()=>pick(nn);})();grid.appendChild(d);}
+for(let c=0;c<12;c++){let n=linhas[r][c];let d=document.createElement('div');d.className='cell-mesa '+cor(n);d.innerText=n;d.dataset.num=n;d.style.gridRow=(r+1);d.style.gridColumn=(c+2);d.onclick=(()=>{let nn=n;return ()=>pick(nn);})();grid.appendChild(d);}
 let t=document.createElement('div');t.className='cell-mesa to1';t.innerText='2 TO 1';t.style.gridRow=(r+1);t.style.gridColumn='14';grid.appendChild(t);
 }}
 function getGrupos(){
@@ -87,9 +110,10 @@ let atual=grupos.length?grupos[grupos.length-1]:null;
 let el=document.getElementById('gatilhoAtual');
 if(!atual){el.innerHTML='<span class="lbl">ESPERANDO GATILHO - clique num número da mesa</span>';}
 else{
+let ant=grupos.length>=2?grupos[grupos.length-2]:null;
 let depoisHtml='';
 for(let k=0;k<3;k++){
-if(k<atual.depois.length){let n=atual.depois[k];depoisHtml+='<div class="bola-g '+cor(n)+'">'+n+'</div>';}
+if(k<atual.depois.length){let n=atual.depois[k];let m=ant?marcaDe(n,ant.depois[k]):'';depoisHtml+='<div class="bola-g '+cor(n)+'">'+n+m+'</div>';}
 else{depoisHtml+='<div class="bola-g x">X</div>';}
 }
 el.innerHTML='<span class="lbl">GATILHO ATUAL</span><span>[</span><div class="bola-g gatilho '+cor(atual.gatilho)+'">('+atual.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span class="lbl">'+(atual.completo?'✅ FECHOU - próximo vira gatilho':'⏳ Faltam '+(3-atual.depois.length)+' número(s)')+'</span>';
@@ -100,27 +124,59 @@ else{
 let ant=grupos.slice(0,-1).reverse().slice(0,5);
 histEl.innerHTML='Anteriores: '+ant.map(g=>'<span>[ <b>('+g.gatilho+')</b> '+g.depois.join(' ')+' ]</span>').join(' ');
 }
+// PISCA - V4 - DEBAIXO MANDA JOGAR AO CONTRÁRIO
+let bar=document.getElementById('piscaBar');
+let grid=document.getElementById('gridMesa');
+if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca'));
+if(!atual||grupos.length<2||atual.completo){bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
+else{
+let ant=grupos[grupos.length-2];
+let pos=atual.depois.length;
+let debaixo=ant.depois[pos];
+if(debaixo===undefined){bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
+else{
+// trava se já acertou nesse grupo
+let jaAcertou=false;
+for(let k=0;k<atual.depois.length;k++){let m=marcaDe(atual.depois[k],ant.depois[k]);if(m.includes('marca9 c')){jaAcertou=true;break;}}
+if(jaAcertou){bar.className='pisca-bar mostrar travado';bar.innerHTML='🔒 ACERTOU NESSE GRUPO - NÃO PISCA MAIS - ESPERA FECHAR OS 3';bar.style.display='block';}
+else if(debaixo===0){bar.className='pisca-bar mostrar travado';bar.innerHTML='DEBAIXO É 0 = ✓ - SEM PISCA NESSA POSIÇÃO';bar.style.display='block';}
+else{
+let colDeb=colunaDe(debaixo);
+let contra=contraDe(colDeb);
+bar.className='pisca-bar mostrar';bar.innerHTML='● PISCA - DEBAIXO É '+debaixo+' (COL '+colDeb+') → JOGAR COL '+contra.join(' / ')+' - '+(pos+1)+'ª JOGADA';
+bar.style.display='block';
+let nums=[];
+if(contra.includes(1)) nums=nums.concat(COL1);
+if(contra.includes(2)) nums=nums.concat(COL2);
+if(contra.includes(3)) nums=nums.concat(COL3);
+nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.classList.add('pisca');});
+}
+}
+}
 renderAba();
 }
 function renderAba(){
 let grupos=getGrupos();
 let lista=document.getElementById('abaLista');
 if(!grupos.length){lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum número ainda.</div>';return;}
-lista.innerHTML=[...grupos].reverse().map((g,idx)=>{
+lista.innerHTML=[...grupos].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>{
+let g=item.g;let idx=item.idx;
 let depoisHtml='';
 for(let k=0;k<3;k++){
-if(k<g.depois.length){let n=g.depois[k];depoisHtml+='<div class="bola-g '+cor(n)+'">'+n+'</div>';}
+if(k<g.depois.length){let n=g.depois[k];let m=idx>0?marcaDe(n,grupos[idx-1].depois[k]):'';depoisHtml+='<div class="bola-g '+cor(n)+'">'+n+m+'</div>';}
 else{depoisHtml+='<div class="bola-g x">X</div>';}
 }
-let ehAtual=idx===0&&!g.completo;
-return '<div class="linha-aba'+(ehAtual?' atual':'')+'"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(3-g.depois.length))+'</span></div>';
+let ehAtual=item.idx===grupos.length-1&&!g.completo;
+let jaAcertou=false;
+if(idx>0){for(let k=0;k<g.depois.length;k++){if(marcaDe(g.depois[k],grupos[idx-1].depois[k]).includes('marca9 c')){jaAcertou=true;break;}}}
+return '<div class="linha-aba'+(ehAtual?' atual':'')+'"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(3-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
 }).join('');
 }
 function abrirAba(){renderAba();document.getElementById('abaOverlay').classList.add('aberto');}
 function fecharAba(){document.getElementById('abaOverlay').classList.remove('aberto');}
-function pick(n){histClique.push(n);localStorage.setItem('hist_v3',JSON.stringify(histClique));render();}
-function removerUltimo(){histClique.pop();localStorage.setItem('hist_v3',JSON.stringify(histClique));render();}
-function limparTudo(){if(!confirm('Limpar tudo?'))return;histClique=[];localStorage.removeItem('hist_v3');render();}
+function pick(n){histClique.push(n);localStorage.setItem('hist_v4',JSON.stringify(histClique));render();}
+function removerUltimo(){histClique.pop();localStorage.setItem('hist_v4',JSON.stringify(histClique));render();}
+function limparTudo(){if(!confirm('Limpar tudo?'))return;histClique=[];localStorage.removeItem('hist_v4');render();}
 montarMesa();render();
 </script>
 </body>
