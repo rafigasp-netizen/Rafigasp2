@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - GATILHO 2,3,4,5 V45</title>
+<title>RAFIGASP2 - PISCA NO 3 V46</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -224,7 +224,7 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
 <div class="hist-stat-top"><div class="hist-stat-titulo">🎅 Statistics - Separado por Coluna 🎄</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba" id="abaGatilho2" onclick="trocarAbaHist('gatilho2')">Gatilho 2<br><small style="font-size:11px;font-weight:700">2 números</small></div><div class="hist-aba" id="abaGatilho" onclick="trocarAbaHist('gatilho')">Gatilho 3<br><small style="font-size:11px;font-weight:700">PA - 3 números</small></div><div class="hist-aba" id="abaGatilho4" onclick="trocarAbaHist('gatilho4')">Gatilho 4<br><small style="font-size:11px;font-weight:700">4 números</small></div><div class="hist-aba" id="abaGatilho5" onclick="trocarAbaHist('gatilho5')">Gatilho 5<br><small style="font-size:11px;font-weight:700">5 números</small></div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba" id="abaGatilho2" onclick="trocarAbaHist('gatilho2')">Gatilho 2<br><small style="font-size:11px;font-weight:700">2 números</small></div><div class="hist-aba" id="abaGatilho" onclick="trocarAbaHist('gatilho')">Gatilho 3 ★<br><small style="font-size:11px;font-weight:700">PA - PISCA AQUI</small></div><div class="hist-aba" id="abaGatilho4" onclick="trocarAbaHist('gatilho4')">Gatilho 4<br><small style="font-size:11px;font-weight:700">4 números</small></div><div class="hist-aba" id="abaGatilho5" onclick="trocarAbaHist('gatilho5')">Gatilho 5<br><small style="font-size:11px;font-weight:700">5 números</small></div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
 </div>
@@ -347,7 +347,7 @@ return '<div class="linha-gatilho'+classe+'"><span style="font-size:20px;font-we
 }).join('');
 return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 '+titulo+' - [(PÁ) '+Array(qtd).fill('X').join(' ')+']</b><span style="color:#888;font-size:11px"> '+linhas.length+' gatilho(s) - Placar debaixo: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span><div style="height:8px"></div><div>'+html+'</div></div>';
 }
-function montarGatilhoPAHTML(){ return montarGatilhoGenerico(3,'GATILHO 3 - PA'); }
+function montarGatilhoPAHTML(){ return montarGatilhoGenerico(3,'GATILHO 3 - PA ★ PISCA AQUI'); }
 function montarGatilho2HTML(){ return montarGatilhoGenerico(2,'GATILHO 2'); }
 function montarGatilho4HTML(){ return montarGatilhoGenerico(4,'GATILHO 4'); }
 function montarGatilho5HTML(){ return montarGatilhoGenerico(5,'GATILHO 5'); }
@@ -357,7 +357,7 @@ if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum númer
 if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
 if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=''; return; }
 if(abaHistAtual==='histo123'){ grid.innerHTML=montarHisto123HTML(); resumo.innerText=''; return; }
-if(abaHistAtual==='gatilho'){ grid.innerHTML=montarGatilhoPAHTML(); resumo.innerText=getLinhasGatilhoPA3().length+' gatilho(s) PÁ - cada um com 3 números depois'; return; }
+if(abaHistAtual==='gatilho'){ grid.innerHTML=montarGatilhoPAHTML(); resumo.innerText=getLinhasGatilhoPA3().length+' gatilho(s) PÁ - cada um com 3 números depois - PISCA AQUI'; return; }
 if(abaHistAtual==='gatilho2'){ grid.innerHTML=montarGatilho2HTML(); resumo.innerText=getLinhasGatilhoPA2().length+' gatilho(s) PÁ - cada um com 2 números depois'; return; }
 if(abaHistAtual==='gatilho4'){ grid.innerHTML=montarGatilho4HTML(); resumo.innerText=getLinhasGatilhoPA4().length+' gatilho(s) PÁ - cada um com 4 números depois'; return; }
 if(abaHistAtual==='gatilho5'){ grid.innerHTML=montarGatilho5HTML(); resumo.innerText=getLinhasGatilhoPA5().length+' gatilho(s) PÁ - cada um com 5 números depois'; return; }
@@ -436,19 +436,20 @@ for(let i=0;i<grupos.length;i+=2){ linhas.push(grupos.slice(i,i+2)); }
 return {lista,grupos,linhas};
 }
 function piscaDebajo(){
-let linhas=getLinhasGatilhoPA(2);
+let linhas=getLinhasGatilhoPA(3);
 if(linhas.length<2) return {ativo:false,cor:'',colunas:[],par:null,debaixo:null,pos:0};
 let atual=linhas[linhas.length-1];
 let anterior=linhas[linhas.length-2];
 if(!anterior || anterior.depois.length===0) return {ativo:false,cor:'',colunas:[],par:null,debaixo:null,pos:0};
 let pos=atual.depois.length;
-if(pos>=2) return {ativo:false,cor:'',colunas:[],par:atual.gatilho,debaixo:null,pos:pos,acertou:false,completo:true};
-if(pos===1){
-let d0=anterior.depois[0];
-let contra0=contraDaColuna(colunaDe(d0));
-let r0=atual.depois[0];
-if(r0!==undefined && colunaDe(r0)!==0 && contra0.includes(colunaDe(r0))){
-return {ativo:false,cor:'',colunas:[],par:atual.gatilho,debaixo:d0,pos:1,acertou:true,contra:contra0};
+if(pos>=3) return {ativo:false,cor:'',colunas:[],par:atual.gatilho,debaixo:null,pos:pos,acertou:false,completo:true};
+for(let p=0;p<pos;p++){
+let d=anterior.depois[p];
+if(d===undefined) continue;
+let contraP=contraDaColuna(colunaDe(d));
+let r=atual.depois[p];
+if(r!==undefined && colunaDe(r)!==0 && contraP.includes(colunaDe(r))){
+return {ativo:false,cor:'',colunas:[],par:atual.gatilho,debaixo:d,pos:p,acertou:true,contra:contraP};
 }
 }
 if(pos>=anterior.depois.length) return {ativo:false,cor:'',colunas:[],par:atual.gatilho,debaixo:null,pos:pos};
@@ -561,7 +562,8 @@ let d=getLinhasHisto4();
 let lista=d.lista; let linhas=d.linhas;
 let pc=piscaUnico();
 let pd=piscaDebajo();
-let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCA! PÁ ('+pc.par+') - '+(pc.pos===0?'1ª':'2ª')+' JOGADA - DEBAIXO É '+pd.debaixo+' (COL '+colunaDe(pd.debaixo)+') → CONTRÁRIO = ENTRA COL '+pc.colunas.join('/')+'</span>':(pd.acertou?'<span style="color:#00FF00;font-size:12px"> ● ACERTOU! PAROU DE PISCAR - SÓ PREENCHENDO, ESPERA PRÓXIMO PÁ</span>':'<span style="color:#888;font-size:12px"> ● SEM PISCA - PREENCHENDO, ESPERA PRÓXIMO PÁ</span>');
+let posTxt=pc.pos===0?'1ª':pc.pos===1?'2ª':'3ª';
+let status=pc.ativo?'<span style="color:#00FF00;font-size:12px"> ● PISCA NO 3! PÁ ('+pc.par+') - '+posTxt+' JOGADA - DEBAIXO É '+pd.debaixo+' (COL '+colunaDe(pd.debaixo)+') → CONTRÁRIO = ENTRA COL '+pc.colunas.join('/')+'</span>':(pd.acertou?'<span style="color:#00FF00;font-size:12px"> ● ACERTOU! PAROU DE PISCAR - SÓ PREENCHENDO, ESPERA PRÓXIMO PÁ</span>':'<span style="color:#888;font-size:12px"> ● SEM PISCA - PREENCHENDO, ESPERA PRÓXIMO PÁ</span>');
 let linhasOrdem=[...linhas].reverse();
 let linhasHtml=linhasOrdem.map((linha)=>{
 let linhaDisplay=[...linha].reverse();
@@ -573,7 +575,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V45 - GATILHO 2,3,4,5</b> '+status+'<span style="color:#888;font-size:11px"> Ex: (14) - 1ª debaixo 3 → pisca 1/2 | 2ª debaixo 5 → pisca 1/3 - ACERTOU para de piscar</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V46 - PISCA NO 3</b> '+status+'<span style="color:#888;font-size:11px"> Ex: debaixo 3,5,7 → 1ª pisca 1/2 | 2ª pisca 1/3 | 3ª pisca 2/3 - ACERTOU para de piscar</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -914,7 +916,7 @@ let simTop=simulacaoTrava();
 let apTop=apostaAtualContra();
 if(pcTop.ativo){
   jogarBox.innerHTML='<div class="jogar-num">PISCA</div><div class="jogar-col"><b>COL '+pcTop.colunas.join('/')+'<br><span style="font-size:16px;color:#FFFF00">R$ 0,10</span></b></div>';
-  histTopo.innerHTML='<div class="hist-topo-titulo">PISCA! PÁ ('+pcTop.par+') - '+(pcTop.pos===0?'1ª':'2ª')+' - DEBAIXO '+pcTop.debaixo+' → CONTRÁRIO COL '+pcTop.colunas.join('/')+'</div>';
+  histTopo.innerHTML='<div class="hist-topo-titulo">PISCA NO 3! PÁ ('+pcTop.par+') - '+(pcTop.pos===0?'1ª':pcTop.pos===1?'2ª':'3ª')+' - DEBAIXO '+pcTop.debaixo+' → CONTRÁRIO COL '+pcTop.colunas.join('/')+'</div>';
 } else if(numeroTravado===null){
   jogarBox.innerHTML=pausadoEsperandoProximo?'<div class="jogar-sem">⏸️ PAUSADO<br>ESPERA PRÓXIMO</div>':esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
