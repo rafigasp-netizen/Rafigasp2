@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - CERTO ERRO GATILHO 2 V44</title>
+<title>RAFIGASP2 - GATILHO 2,3,4,5 V45</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -224,7 +224,7 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
 <div class="hist-stat-top"><div class="hist-stat-titulo">🎅 Statistics - Separado por Coluna 🎄</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba" id="abaGatilho" onclick="trocarAbaHist('gatilho')">Gatilho PA<br><small style="font-size:11px;font-weight:700">3 números</small></div><div class="hist-aba" id="abaGatilho2" onclick="trocarAbaHist('gatilho2')">Gatilho 2<br><small style="font-size:11px;font-weight:700">2 números</small></div><div class="hist-aba" id="abaGatilho5" onclick="trocarAbaHist('gatilho5')">Gatilho 5<br><small style="font-size:11px;font-weight:700">5 números</small></div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba" id="abaHisto123" onclick="trocarAbaHist('histo123')">Histo 1/2/3/4</div><div class="hist-aba" id="abaGatilho2" onclick="trocarAbaHist('gatilho2')">Gatilho 2<br><small style="font-size:11px;font-weight:700">2 números</small></div><div class="hist-aba" id="abaGatilho" onclick="trocarAbaHist('gatilho')">Gatilho 3<br><small style="font-size:11px;font-weight:700">PA - 3 números</small></div><div class="hist-aba" id="abaGatilho4" onclick="trocarAbaHist('gatilho4')">Gatilho 4<br><small style="font-size:11px;font-weight:700">4 números</small></div><div class="hist-aba" id="abaGatilho5" onclick="trocarAbaHist('gatilho5')">Gatilho 5<br><small style="font-size:11px;font-weight:700">5 números</small></div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
 </div>
@@ -289,7 +289,7 @@ return '<div class="par-num"><div class="'+classeNum+' '+cor(b.n)+'">'+b.n+mB+'<
 }
 }).join('');
 }
-function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-aba').forEach(e=>e.classList.remove('ativo')); if(aba==='pie') document.getElementById('abaPie').classList.add('ativo'); if(aba==='diag') document.getElementById('abaDiag').classList.add('ativo'); if(aba==='histo123') document.getElementById('abaHisto123').classList.add('ativo'); if(aba==='gatilho') document.getElementById('abaGatilho').classList.add('ativo'); if(aba==='gatilho2') document.getElementById('abaGatilho2').classList.add('ativo'); if(aba==='gatilho5') document.getElementById('abaGatilho5').classList.add('ativo'); if(aba==='nums') document.getElementById('abaNums').classList.add('ativo'); renderHistConteudo(); }
+function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-aba').forEach(e=>e.classList.remove('ativo')); if(aba==='pie') document.getElementById('abaPie').classList.add('ativo'); if(aba==='diag') document.getElementById('abaDiag').classList.add('ativo'); if(aba==='histo123') document.getElementById('abaHisto123').classList.add('ativo'); if(aba==='gatilho') document.getElementById('abaGatilho').classList.add('ativo'); if(aba==='gatilho2') document.getElementById('abaGatilho2').classList.add('ativo'); if(aba==='gatilho4') document.getElementById('abaGatilho4').classList.add('ativo'); if(aba==='gatilho5') document.getElementById('abaGatilho5').classList.add('ativo'); if(aba==='nums') document.getElementById('abaNums').classList.add('ativo'); renderHistConteudo(); }
 function getLinhasGatilhoPA(qtd){
 let linhas=[];
 let i=0;
@@ -307,6 +307,7 @@ return linhas;
 }
 function getLinhasGatilhoPA3(){ return getLinhasGatilhoPA(3); }
 function getLinhasGatilhoPA2(){ return getLinhasGatilhoPA(2); }
+function getLinhasGatilhoPA4(){ return getLinhasGatilhoPA(4); }
 function getLinhasGatilhoPA5(){ return getLinhasGatilhoPA(5); }
 function marcaDebajo(linhas, idxLinha, pos, num){
 if(idxLinha===0) return '';
@@ -346,8 +347,9 @@ return '<div class="linha-gatilho'+classe+'"><span style="font-size:20px;font-we
 }).join('');
 return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 '+titulo+' - [(PÁ) '+Array(qtd).fill('X').join(' ')+']</b><span style="color:#888;font-size:11px"> '+linhas.length+' gatilho(s) - Placar debaixo: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span><div style="height:8px"></div><div>'+html+'</div></div>';
 }
-function montarGatilhoPAHTML(){ return montarGatilhoGenerico(3,'GATILHO PA'); }
+function montarGatilhoPAHTML(){ return montarGatilhoGenerico(3,'GATILHO 3 - PA'); }
 function montarGatilho2HTML(){ return montarGatilhoGenerico(2,'GATILHO 2'); }
+function montarGatilho4HTML(){ return montarGatilhoGenerico(4,'GATILHO 4'); }
 function montarGatilho5HTML(){ return montarGatilhoGenerico(5,'GATILHO 5'); }
 function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
@@ -357,6 +359,7 @@ if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarc
 if(abaHistAtual==='histo123'){ grid.innerHTML=montarHisto123HTML(); resumo.innerText=''; return; }
 if(abaHistAtual==='gatilho'){ grid.innerHTML=montarGatilhoPAHTML(); resumo.innerText=getLinhasGatilhoPA3().length+' gatilho(s) PÁ - cada um com 3 números depois'; return; }
 if(abaHistAtual==='gatilho2'){ grid.innerHTML=montarGatilho2HTML(); resumo.innerText=getLinhasGatilhoPA2().length+' gatilho(s) PÁ - cada um com 2 números depois'; return; }
+if(abaHistAtual==='gatilho4'){ grid.innerHTML=montarGatilho4HTML(); resumo.innerText=getLinhasGatilhoPA4().length+' gatilho(s) PÁ - cada um com 4 números depois'; return; }
 if(abaHistAtual==='gatilho5'){ grid.innerHTML=montarGatilho5HTML(); resumo.innerText=getLinhasGatilhoPA5().length+' gatilho(s) PÁ - cada um com 5 números depois'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
@@ -570,7 +573,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V44 - CERTO / ERRO NO GATILHO 2</b> '+status+'<span style="color:#888;font-size:11px"> Ex: (14) - 1ª debaixo 3 → pisca 1/2 | 2ª debaixo 5 → pisca 1/3 - ACERTOU para de piscar</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V45 - GATILHO 2,3,4,5</b> '+status+'<span style="color:#888;font-size:11px"> Ex: (14) - 1ª debaixo 3 → pisca 1/2 | 2ª debaixo 5 → pisca 1/3 - ACERTOU para de piscar</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
