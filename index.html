@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V17 CONJUNTO TRAVADO</title>
+<title>RAFIGASP2 - V18 DA 2A ABA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -61,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V17 - MESA TRAVADA 🔒 + CONJUNTO TRAVADO</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ERRO 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V18 - MESA TRAVADA 🔒 + DA 2ª ABA</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ DA 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -70,8 +70,8 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
 <div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 HISTÓRICO - COM GATILHO</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 2ª ABA - CONJUNTO TRAVADO - 3 FECHOU NÃO MUDA</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ 3ª ABA - CONJUNTO TRAVADO</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 2ª ABA - CONJUNTO TRAVADO</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ NOVA ABA - DA 2ª ABA - MESMA FUNÇÃO</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -128,18 +128,6 @@ if(numCima!==undefined) seq.push({num:numCima,res:ehAcerto(numCima,numMeio)});
 }
 return seq;
 }
-// V17 - TRAVADO - agrupa do MAIS ANTIGO, 3 em 3, conjuntos nunca mudam quando chega número novo
-function linhasTravadas(seq){
-let html='';
-for(let i=0;i<seq.length;i+=3){
-let pedaco=seq.slice(i,i+3);
-let travada=pedaco.length===3?' travada':'';
-let label=pedaco.length===3?' <span style="font-size:11px;color:#00FF00;font-weight:900">🔒 TRAVADO</span>':' <span style="font-size:11px;color:#FFAA00">⏳ FORMANDO...</span>';
-html+='<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span>'+label+'</div>';
-}
-// mostra o mais novo em cima, mas sem quebrar os conjuntos
-return html;
-}
 function linhasTravadasReverso(seq){
 let conjuntos=[];
 for(let i=0;i<seq.length;i+=3){conjuntos.push(seq.slice(i,i+3));}
@@ -149,18 +137,20 @@ let label=pedaco.length===3?' <span style="font-size:11px;color:#00FF00;font-wei
 return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span>'+label+'</div>';
 }).join('');
 }
-function seqDepoisDoErroLinhas(seq){
-let linhas=[];
-for(let i=0;i<seq.length;i+=3){linhas.push(seq.slice(i,i+3));}
+// V18 - NOVA ABA SÓ MUDA AQUI - tira da 2ª aba, mesma função
+// 2ª aba em conjuntos travados (cronológico). Para cada conjunto de cima, olha o debaixo na mesma posição.
+// Se debaixo foi erro ✕, o de cima vai pra nova aba.
+function seqNovaAbaDaSegunda(conjuntos2Cronologico){
 let out=[];
-for(let idx=2;idx<linhas.length;idx++){
-let cima=linhas[idx];let meio=linhas[idx-1];let baixo=linhas[idx-2];
+for(let idx=1;idx<conjuntos2Cronologico.length;idx++){
+let cima=conjuntos2Cronologico[idx];
+let debaixo=conjuntos2Cronologico[idx-1];
 for(let k=0;k<3;k++){
-let meioItem=meio[k];
-if(!meioItem) continue;
-if(ehAcerto(meioItem.num,baixo[k]?baixo[k].num:undefined)!==false) continue;
-let cimaItem=cima[k];
-if(cimaItem) out.push({num:cimaItem.num,res:ehAcerto(cimaItem.num,meioItem.num)});
+let dItem=debaixo[k];
+if(!dItem) continue;
+if(dItem.res!==false) continue;
+let cItem=cima[k];
+if(cItem) out.push({num:cItem.num,res:ehAcerto(cItem.num,dItem.num)});
 }
 }
 return out;
@@ -232,12 +222,15 @@ let ac=seq2.filter(s=>s.res===true).length;let er=seq2.filter(s=>s.res===false).
 placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+seq2.length+'x</span><span class="pc verde">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
 l2.innerHTML=linhasTravadasReverso(seq2);
 }
-let seq3=seqDepoisDoErroLinhas(seq2);
+// NOVA ABA - tira da 2ª aba
+let conjuntos2=[];
+for(let i=0;i<seq2.length;i+=3){conjuntos2.push(seq2.slice(i,i+3));}
+let seq3=seqNovaAbaDaSegunda(conjuntos2);
 let placar3=document.getElementById('placar3');
 let l3=document.getElementById('lista3');
 if(!seq3.length){
 placar3.innerHTML='<span class="pc laranja">ERRO NA 2ª ABA: 0x</span><span class="pc verde2">✓: 0</span><span class="pc vermelho">✕: 0</span>';
-l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na 2ª aba.</div>';
+l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na 2ª aba.<br>Ex: 2 com ✕ na 2ª aba → próximo número em cima do 2 vem pra cá.</div>';
 }else{
 let ac=seq3.filter(s=>s.res===true).length;let er=seq3.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
 placar3.innerHTML='<span class="pc laranja">ERRO NA 2ª ABA: '+seq3.length+'x</span><span class="pc verde2">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
