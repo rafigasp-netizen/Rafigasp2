@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V8 BOLINHA IGUAL</title>
+<title>RAFIGASP2 - V9 COM NUMERO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -35,8 +35,6 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .bola-g.red{background:#b50000}.bola-g.black{background:#222}.bola-g.green{background:#00a000}
 .bola-g.gatilho{border:3px solid #D4AF37;box-shadow:0 0 10px rgba(212,175,55,0.6)}
 .bola-g.x{background:transparent;border:2px dashed #777;color:#888}
-.bola-g.res-c{background:#00FF00;color:#000;border:2px solid #fff;font-size:22px}
-.bola-g.res-x{background:#FF0000;color:#fff;border:2px solid #fff;font-size:22px}
 .bola-g.res-p{background:transparent;border:2px dashed #777;color:#888;font-size:18px}
 .marca9{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
 .marca9.c{background:#00FF00;color:#000}.marca9.x{background:#FF0000;color:#fff}
@@ -59,12 +57,12 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .placar-erro{display:flex;gap:8px;padding:10px 14px;background:#111;border-bottom:1px solid #333;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:900}
 .placar-erro .pc{background:#222;padding:6px 10px;border-radius:8px}
 .placar-erro .pc.verde{color:#00FF00}.placar-erro .pc.vermelho{color:#FF5555}.placar-erro .pc.laranja{color:#FF6B00}
-.resultado-lista{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}
+.resultado-lista{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V8 - MESA TRAVADA 🔒 + BOLINHA IGUAL</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAbaErro()">📉 ERRO DEBAIXO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V9 - MESA TRAVADA 🔒 + COM NÚMERO</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAbaErro()">📉 ERRO DEBAIXO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -73,7 +71,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
 <div id="abaOverlay" onclick="if(event.target===this)fecharAba()"><div class="aba-box"><div class="aba-top"><b>📋 NÚMEROS - POR GRUPO</b><div class="aba-fechar" onclick="fecharAba()">✕</div></div><div class="aba-lista" id="abaLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba()">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="abaErroOverlay" onclick="if(event.target===this)fecharAbaErro()"><div class="aba-box"><div class="aba-top"><b>📉 SÓ RESULTADO - BOLINHA IGUAL HISTÓRICO</b><div class="aba-fechar" onclick="fecharAbaErro()">✕</div></div><div class="placar-erro" id="placarErro"></div><div class="aba-lista" id="abaErroLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAbaErro()">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="abaErroOverlay" onclick="if(event.target===this)fecharAbaErro()"><div class="aba-box"><div class="aba-top"><b>📉 SÓ RESULTADO - COM NÚMERO IGUAL HISTÓRICO</b><div class="aba-fechar" onclick="fecharAbaErro()">✕</div></div><div class="placar-erro" id="placarErro"></div><div class="aba-lista" id="abaErroLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAbaErro()">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -177,33 +175,39 @@ let lista=document.getElementById('abaLista');
 if(!grupos.length){lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum número ainda.</div>';return;}
 lista.innerHTML=[...grupos].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos,item.idx===grupos.length-1&&!item.g.completo)).join('');
 }
-// NOVA ABA V8 - BOLINHA IGUAL HISTÓRICO - MESMA CLASSE bola-g
+// NOVA ABA V9 - BOLINHA IGUAL HISTÓRICO COM NÚMERO + MARCA
 function renderAbaErro(){
 let grupos=getGrupos();
 let placar=document.getElementById('placarErro');
 let lista=document.getElementById('abaErroLista');
-let resultados=[];
+let itens=[];
 for(let idx=2;idx<grupos.length;idx++){
 let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];
 for(let k=0;k<3;k++){
 let numMeio=meio.depois[k];
 if(numMeio===undefined) continue;
 if(ehAcerto(numMeio,baixo.depois[k])!==false) continue;
-let res=ehAcerto(cima.depois[k],numMeio);
-resultados.push(res);
+let numCima=cima.depois[k];
+let res=ehAcerto(numCima,numMeio);
+itens.push({num:numCima,res:res});
 }
 }
-if(!resultados.length){
+if(!itens.length){
 placar.innerHTML='<span class="pc laranja">DEBAIXO ERROU: 0x</span><span class="pc verde">✓: 0</span><span class="pc vermelho">✕: 0</span>';
-lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem caso onde o debaixo foi erro.<br>Quando tiver, vai aparecer aqui só a bolinha ✓ ou ✕, igual do HISTÓRICO.</div>';
+lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem caso onde o debaixo foi erro.<br>Quando tiver, vai aparecer aqui a bolinha com o número, igual do HISTÓRICO.</div>';
 return;
 }
-let acertou=resultados.filter(r=>r===true).length;
-let errou=resultados.filter(r=>r===false).length;
-let pendente=resultados.filter(r=>r===null).length;
+let acertou=itens.filter(r=>r.res===true).length;
+let errou=itens.filter(r=>r.res===false).length;
+let pendente=itens.filter(r=>r.res===null).length;
 let pct=(acertou+errou)?Math.round((acertou/(acertou+errou))*100):0;
-placar.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+resultados.length+'x</span><span class="pc verde">✓ ACERTO: '+acertou+'</span><span class="pc vermelho">✕ ERRO: '+errou+'</span><span class="pc">% ACERTO: '+pct+'%</span>'+(pendente?'<span class="pc">⏳ Pendente: '+pendente+'</span>':'');
-lista.innerHTML='<div class="resultado-lista">'+[...resultados].reverse().map(r=>r===true?'<div class="bola-g res-c">✓</div>':r===false?'<div class="bola-g res-x">✕</div>':'<div class="bola-g res-p">?</div>').join('')+'</div>';
+placar.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+itens.length+'x</span><span class="pc verde">✓ ACERTO: '+acertou+'</span><span class="pc vermelho">✕ ERRO: '+errou+'</span><span class="pc">% ACERTO: '+pct+'%</span>'+(pendente?'<span class="pc">⏳ Pendente: '+pendente+'</span>':'');
+lista.innerHTML='<div class="resultado-lista">'+[...itens].reverse().map(it=>{
+if(it.num===undefined) return '<div class="bola-g res-p">?</div>';
+let m=marcaDe(it.num,999);
+let marcaHtml=it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'';
+return '<div class="bola-g '+cor(it.num)+'">'+it.num+marcaHtml+'</div>';
+}).join('')+'</div>';
 }
 function abrirAba(){renderAba();document.getElementById('abaOverlay').classList.add('aberto');}
 function fecharAba(){document.getElementById('abaOverlay').classList.remove('aberto');}
