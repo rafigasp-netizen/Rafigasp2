@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - HISTO 1,2,3 NO GATILHO 3 V49</title>
+<title>RAFIGASP2 - 3 EM 3 UM EMBAIXO DO OUTRO V50</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -153,6 +153,7 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 .linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
 .linha9.travada{border:2px solid #00FF00}
 .linha9-pares{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.linha9-coluna{display:flex;flex-direction:column;gap:6px;justify-content:flex-start;align-items:center}
 .bola9{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0;color:#fff}
 .bola9.red{background:#C62828}
 .bola9.black{background:#2b2e35}
@@ -369,7 +370,7 @@ let gruposHtml=grupos.map((g)=>{
 let bolas=g.map(o=>'<div class="bola9 '+cor(o.n)+'">'+o.n+o.marca+'</div>').join('');
 return '<div class="grupo3">'+bolas+'</div>';
 }).join('');
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+itens.length+' números - de 3 em 3</span><div style="height:8px"></div><div class="linha9-pares">'+gruposHtml+'</div></div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>'+titulo+'</b><span style="color:#888;font-size:11px"> Placar: <b style="color:#00FF00">'+certos+' ✓</b> <b style="color:#FF0000">'+erros+' ✕</b> - '+itens.length+' números - de 3 em 3, um embaixo do outro</span><div style="height:8px"></div><div class="linha9-coluna">'+gruposHtml+'</div></div>';
 }
 function montarGatilhoPAHTML(){ return montarGatilhoGenerico(3,'GATILHO 3 - PA ★ PISCA AQUI')+'<div style="height:12px"></div>'+montarHistoPosicaoGatilho3(0,'🎯 HISTÓRICO 1 - GATILHO 3 - Só o 1º de cada linha - de 3 em 3')+'<div style="height:12px"></div>'+montarHistoPosicaoGatilho3(1,'🎯 HISTÓRICO 2 - GATILHO 3 - Só o 2º de cada linha - de 3 em 3')+'<div style="height:12px"></div>'+montarHistoPosicaoGatilho3(2,'🎯 HISTÓRICO 3 - GATILHO 3 - Só o 3º de cada linha - de 3 em 3'); }
 function montarGatilho2HTML(){ return montarGatilhoGenerico(2,'GATILHO 2'); }
@@ -381,7 +382,7 @@ if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum númer
 if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
 if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=''; return; }
 if(abaHistAtual==='histo123'){ grid.innerHTML=montarHisto123HTML(); resumo.innerText=''; return; }
-if(abaHistAtual==='gatilho'){ grid.innerHTML=montarGatilhoPAHTML(); resumo.innerText=getLinhasGatilhoPA3().length+' gatilho(s) PÁ - cada um com 3 números depois - PISCA AQUI + HISTO 1,2,3 de 3 em 3'; return; }
+if(abaHistAtual==='gatilho'){ grid.innerHTML=montarGatilhoPAHTML(); resumo.innerText=getLinhasGatilhoPA3().length+' gatilho(s) PÁ - cada um com 3 números depois - PISCA AQUI + HISTO 1,2,3 de 3 em 3 um embaixo do outro'; return; }
 if(abaHistAtual==='gatilho2'){ grid.innerHTML=montarGatilho2HTML(); resumo.innerText=getLinhasGatilhoPA2().length+' gatilho(s) PÁ - cada um com 2 números depois'; return; }
 if(abaHistAtual==='gatilho4'){ grid.innerHTML=montarGatilho4HTML(); resumo.innerText=getLinhasGatilhoPA4().length+' gatilho(s) PÁ - cada um com 4 números depois'; return; }
 if(abaHistAtual==='gatilho5'){ grid.innerHTML=montarGatilho5HTML(); resumo.innerText=getLinhasGatilhoPA5().length+' gatilho(s) PÁ - cada um com 5 números depois'; return; }
@@ -599,7 +600,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V49 - HISTO 1,2,3 NO GATILHO 3</b> '+status+'<span style="color:#888;font-size:11px"> Ex: debaixo 3,5,7 → 1ª pisca 1/2 | 2ª pisca 1/3 | 3ª pisca 2/3 - ACERTOU para de piscar</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V50 - 3 EM 3 UM EMBAIXO DO OUTRO</b> '+status+'<span style="color:#888;font-size:11px"> Ex: debaixo 3,5,7 → 1ª pisca 1/2 | 2ª pisca 1/3 | 3ª pisca 2/3 - ACERTOU para de piscar</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
