@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V11 SEM GATILHO NA 2A</title>
+<title>RAFIGASP2 - V12 3 DEPOIS EMPURRANDO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -60,7 +60,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V11 - MESA TRAVADA 🔒 + SEM GATILHO NA 2ª</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ERRO 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V12 - MESA TRAVADA 🔒 + 3 DEPOIS EMPURRANDO</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ERRO 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -69,8 +69,8 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
 <div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 HISTÓRICO - COM GATILHO</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 2ª ABA - SÓ BOLINHA - 3 EM 3 - SEM GATILHO</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ 3ª ABA - SÓ BOLINHA - 3 EM 3 - SEM GATILHO</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 2ª ABA - 3 DEPOIS DO ERRO JUNTOS - SEM GATILHO</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ 3ª ABA - 3 DEPOIS DO ERRO DA 2ª - SEM GATILHO</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -113,46 +113,26 @@ let jaAcertou=false;
 if(idx>0){for(let k=0;k<g.depois.length;k++){if(ehAcerto(g.depois[k],grupos[idx-1].depois[k])===true){jaAcertou=true;break;}}}
 return '<div class="linha-aba"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(3-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
 }
-// 2ª ABA - SÓ BOLINHA 3 EM 3 - SEM GATILHO - MESMO SISTEMA
-function seqDepoisDoErroGrupos(grupos){
-let seq=[];
-for(let idx=2;idx<grupos.length;idx++){
-let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];
-for(let k=0;k<3;k++){
-let numMeio=meio.depois[k];
-if(numMeio===undefined) continue;
-if(ehAcerto(numMeio,baixo.depois[k])!==false) continue;
-let numCima=cima.depois[k];
-if(numCima!==undefined) seq.push({num:numCima,res:ehAcerto(numCima,numMeio)});
+// V12 - JUNTA OS 3 DEPOIS DO ERRO EMPURRANDO
+// Para cada erro na lista original, pega os 3 números que vieram DEPOIS dele na ordem e forma um conjunto [n1 n2 n3]
+function conjuntosDepoisDoErro(seqNumeros, marcaPorIndice){
+let conjuntos=[];
+for(let i=0;i<seqNumeros.length;i++){
+let ehErr=marcaPorIndice(i);
+if(ehErr!==false) continue;
+let tres=[];
+for(let j=1;j<=3;j++){
+let idx=i+j;
+if(idx<seqNumeros.length){
+tres.push({num:seqNumeros[idx],res:marcaPorIndice(idx)});
 }
 }
-return seq;
+if(tres.length) conjuntos.push(tres);
 }
-function linhas3em3(seq){
-let html='';
-for(let i=0;i<seq.length;i+=3){
-let pedaco=seq.slice(i,i+3);
-html+='<div class="linha-aba"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span></div>';
+return conjuntos;
 }
-return html;
-}
-// 3ª ABA - MESMO SISTEMA EM CIMA DA 2ª ABA, MAS SEM GATILHO TAMBÉM
-// 2ª aba em linhas de 3 vira "grupos" de 3 pra comparar debaixo
-function seqDepoisDoErroLinhas(seq){
-let linhas=[];
-for(let i=0;i<seq.length;i+=3){linhas.push(seq.slice(i,i+3));}
-let out=[];
-for(let idx=2;idx<linhas.length;idx++){
-let cima=linhas[idx];let meio=linhas[idx-1];let baixo=linhas[idx-2];
-for(let k=0;k<3;k++){
-let meioItem=meio[k];
-if(!meioItem) continue;
-if(ehAcerto(meioItem.num,baixo[k]?baixo[k].num:undefined)!==false) continue;
-let cimaItem=cima[k];
-if(cimaItem) out.push({num:cimaItem.num,res:ehAcerto(cimaItem.num,meioItem.num)});
-}
-}
-return out;
+function renderLinhasConjuntos(conjuntos){
+return [...conjuntos].reverse().map(tres=>'<div class="linha-aba"><span>[</span>'+tres.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span></div>').join('');
 }
 function render(){
 let esq=[...histClique].reverse().slice(0,12);
@@ -210,29 +190,53 @@ let grupos=getGrupos();
 let l1=document.getElementById('lista1');
 if(!grupos.length){l1.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum número ainda.</div>';}
 else{l1.innerHTML=[...grupos].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos)).join('');}
-let seq2=seqDepoisDoErroGrupos(grupos);
+// ABA 2 - marca por indice na sequencia original (só os depois do gatilho contam, gatilho não tem marca)
+// Para achar erro: para cada numero depois do gatilho, compara com o debaixo na mesma posicao
+function marcaHistPorIndice(i){
+let grpIdx=Math.floor(i/4);let pos=i%4;
+if(pos===0) return null;
+if(grpIdx===0) return null;
+let debaixo=grupos[grpIdx-1].depois[pos-1];
+return ehAcerto(histClique[i],debaixo);
+}
+let conjuntos2=conjuntosDepoisDoErro(histClique,marcaHistPorIndice);
 let placar2=document.getElementById('placar2');
 let l2=document.getElementById('lista2');
-if(!seq2.length){
-placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: 0x</span><span class="pc verde">✓: 0</span><span class="pc vermelho">✕: 0</span>';
-l2.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem número depois do erro.</div>';
+if(!conjuntos2.length){
+placar2.innerHTML='<span class="pc laranja">ERROS: 0</span><span class="pc verde">✓: 0</span><span class="pc vermelho">✕: 0</span>';
+l2.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro.<br>Quando errar, os 3 depois dele vão vir pra cá juntos.</div>';
 }else{
-let ac=seq2.filter(s=>s.res===true).length;let er=seq2.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
-placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+seq2.length+'x</span><span class="pc verde">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
-let rev=[...seq2].reverse();
-l2.innerHTML=linhas3em3(rev);
+let flat=conjuntos2.flat();
+let ac=flat.filter(s=>s.res===true).length;let er=flat.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
+placar2.innerHTML='<span class="pc laranja">ERROS: '+conjuntos2.length+'x</span><span class="pc verde">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+l2.innerHTML=renderLinhasConjuntos(conjuntos2);
 }
-let seq3=seqDepoisDoErroLinhas(seq2);
+// ABA 3 - mesmo sistema em cima da 2ª aba
+// Achata a 2ª aba em sequencia, acha erro comparando linha debaixo (3 em 3)
+let seq2flat=conjuntos2.flat().map(o=>o.num);
+function marcaSeq2PorIndice(i){
+let linha=Math.floor(i/3);let pos=i%3;
+if(linha<2) return null;
+let linhas2=[];
+for(let k=0;k<seq2flat.length;k+=3){linhas2.push(seq2flat.slice(k,k+3));}
+let debaixo=linhas2[linha-2]?linhas2[linha-2][pos]:undefined;
+let meio=linhas2[linha-1]?linhas2[linha-1][pos]:undefined;
+if(meio===undefined) return null;
+// erro na 2ª aba = meio foi erro vs baixo, então o numero atual é o que veio depois? 
+// Para manter o mesmo sistema, a marca do numero atual é vs meio
+return ehAcerto(seq2flat[i],meio);
+}
+let conjuntos3=conjuntosDepoisDoErro(seq2flat,marcaSeq2PorIndice);
 let placar3=document.getElementById('placar3');
 let l3=document.getElementById('lista3');
-if(!seq3.length){
-placar3.innerHTML='<span class="pc laranja">ERRO NA 2ª ABA: 0x</span><span class="pc verde2">✓: 0</span><span class="pc vermelho">✕: 0</span>';
+if(!conjuntos3.length){
+placar3.innerHTML='<span class="pc laranja">ERROS NA 2ª: 0</span><span class="pc verde2">✓: 0</span><span class="pc vermelho">✕: 0</span>';
 l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na 2ª aba.</div>';
 }else{
-let ac=seq3.filter(s=>s.res===true).length;let er=seq3.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
-placar3.innerHTML='<span class="pc laranja">ERRO NA 2ª ABA: '+seq3.length+'x</span><span class="pc verde2">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
-let rev=[...seq3].reverse();
-l3.innerHTML=linhas3em3(rev);
+let flat=conjuntos3.flat();
+let ac=flat.filter(s=>s.res===true).length;let er=flat.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
+placar3.innerHTML='<span class="pc laranja">ERROS NA 2ª: '+conjuntos3.length+'x</span><span class="pc verde2">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+l3.innerHTML=renderLinhasConjuntos(conjuntos3);
 }
 }
 function abrirAba(id){renderAbas();document.getElementById(id).classList.add('aberto');}
