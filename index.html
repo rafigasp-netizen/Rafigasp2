@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V9 COM NUMERO</title>
+<title>RAFIGASP2 - V10 3 EM 3</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -11,9 +11,10 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 #app{width:100%;height:100%;display:flex;flex-direction:column;padding:5px;gap:5px}
 .topo{display:flex;gap:5px;align-items:center;height:60px;flex-shrink:0}
 .titulo{flex:1;background:#111;border:2px solid #D4AF37;border-radius:10px;padding:8px 12px;font-size:18px;font-weight:900;color:#D4AF37;text-align:center}
-.btn-hist{background:#00E5FF;color:#000;border:0;padding:10px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px}
-.btn-erro{background:#FF6B00;color:#fff;border:0;padding:10px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px}
-.btn-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:10px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px}
+.btn-hist{background:#00E5FF;color:#000;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
+.btn-erro{background:#FF6B00;color:#fff;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
+.btn-erro2{background:#00FF88;color:#000;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
+.btn-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}
 #colEsq{flex:1;display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto}
@@ -43,8 +44,8 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .pisca-bar{background:#001a2a;border:2px solid #00E5FF;border-radius:10px;padding:8px 12px;text-align:center;font-size:16px;font-weight:900;color:#00E5FF;display:none}
 .pisca-bar.mostrar{display:block}
 .pisca-bar.travado{background:#0a1a0a;border-color:#00FF00;color:#00FF00}
-#abaOverlay,#abaErroOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:center;justify-content:center;padding:10px}
-#abaOverlay.aberto,#abaErroOverlay.aberto{display:flex}
+.abaOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:center;justify-content:center;padding:10px}
+.abaOverlay.aberto{display:flex}
 .aba-box{width:min(96vw,700px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .aba-top{padding:14px;text-align:center;position:relative}
 .aba-top b{font-size:18px}
@@ -56,13 +57,12 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .btn-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer}
 .placar-erro{display:flex;gap:8px;padding:10px 14px;background:#111;border-bottom:1px solid #333;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:900}
 .placar-erro .pc{background:#222;padding:6px 10px;border-radius:8px}
-.placar-erro .pc.verde{color:#00FF00}.placar-erro .pc.vermelho{color:#FF5555}.placar-erro .pc.laranja{color:#FF6B00}
-.resultado-lista{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px}
+.placar-erro .pc.verde{color:#00FF00}.placar-erro .pc.vermelho{color:#FF5555}.placar-erro .pc.laranja{color:#FF6B00}.placar-erro .pc.verde2{color:#00FF88}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V9 - MESA TRAVADA 🔒 + COM NÚMERO</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAbaErro()">📉 ERRO DEBAIXO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V10 - MESA TRAVADA 🔒 + 3 EM 3</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ERRO DEBAIXO</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ERRO 2ª ABA</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -70,8 +70,9 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="pisca-bar" id="piscaBar"></div>
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
-<div id="abaOverlay" onclick="if(event.target===this)fecharAba()"><div class="aba-box"><div class="aba-top"><b>📋 NÚMEROS - POR GRUPO</b><div class="aba-fechar" onclick="fecharAba()">✕</div></div><div class="aba-lista" id="abaLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba()">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="abaErroOverlay" onclick="if(event.target===this)fecharAbaErro()"><div class="aba-box"><div class="aba-top"><b>📉 SÓ RESULTADO - COM NÚMERO IGUAL HISTÓRICO</b><div class="aba-fechar" onclick="fecharAbaErro()">✕</div></div><div class="placar-erro" id="placarErro"></div><div class="aba-lista" id="abaErroLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAbaErro()">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 HISTÓRICO - 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 2ª ABA - SÓ QUEM VEIO DEPOIS DO ERRO - 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ 3ª ABA - EM CIMA DO ERRO DA 2ª ABA - 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -99,15 +100,12 @@ for(let r=0;r<3;r++){
 for(let c=0;c<12;c++){let n=linhas[r][c];let d=document.createElement('div');d.className='cell-mesa '+cor(n);d.innerText=n;d.dataset.num=n;d.style.gridRow=(r+1);d.style.gridColumn=(c+2);d.onclick=(()=>{let nn=n;return ()=>pick(nn);})();grid.appendChild(d);}
 let t=document.createElement('div');t.className='cell-mesa to1';t.innerText='2 TO 1';t.style.gridRow=(r+1);t.style.gridColumn='14';grid.appendChild(t);
 }}
-function getGrupos(){
-let grupos=[];
-for(let i=0;i<histClique.length;i+=4){
-let gatilho=histClique[i];
-let depois=histClique.slice(i+1,i+4);
-grupos.push({gatilho:gatilho,depois:depois,completo:depois.length===3});
+function gruposDeLista(lista){
+let g=[];
+for(let i=0;i<lista.length;i+=4){g.push({gatilho:lista[i],depois:lista.slice(i+1,i+4),completo:lista.slice(i+1,i+4).length===3});}
+return g;
 }
-return grupos;
-}
+function getGrupos(){return gruposDeLista(histClique);}
 function cardGrupo(g,idx,grupos,ehAtual){
 let depoisHtml='';
 for(let k=0;k<3;k++){
@@ -117,6 +115,21 @@ else{depoisHtml+='<div class="bola-g x">X</div>';}
 let jaAcertou=false;
 if(idx>0){for(let k=0;k<g.depois.length;k++){if(ehAcerto(g.depois[k],grupos[idx-1].depois[k])===true){jaAcertou=true;break;}}}
 return '<div class="linha-aba'+(ehAtual?' atual':'')+'"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(3-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
+}
+// MESMO SISTEMA RECURSIVO - pega quem veio depois do erro
+function sequenciaDepoisDoErro(grupos){
+let seq=[];
+for(let idx=2;idx<grupos.length;idx++){
+let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];
+for(let k=0;k<3;k++){
+let numMeio=meio.depois[k];
+if(numMeio===undefined) continue;
+if(ehAcerto(numMeio,baixo.depois[k])!==false) continue;
+let numCima=cima.depois[k];
+if(numCima!==undefined) seq.push(numCima);
+}
+}
+return seq;
 }
 function render(){
 let esq=[...histClique].reverse().slice(0,12);
@@ -167,52 +180,48 @@ nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.cl
 }
 }
 }
-renderAba();renderAbaErro();
+renderAbas();
 }
-function renderAba(){
+function renderAbas(){
 let grupos=getGrupos();
-let lista=document.getElementById('abaLista');
-if(!grupos.length){lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum número ainda.</div>';return;}
-lista.innerHTML=[...grupos].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos,item.idx===grupos.length-1&&!item.g.completo)).join('');
+// ABA 1 - HISTÓRICO
+let l1=document.getElementById('lista1');
+if(!grupos.length){l1.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum número ainda.</div>';}
+else{l1.innerHTML=[...grupos].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos,item.idx===grupos.length-1&&!item.g.completo)).join('');}
+// ABA 2 - 3 EM 3
+let seq2=sequenciaDepoisDoErro(grupos);
+let grupos2=gruposDeLista(seq2);
+let placar2=document.getElementById('placar2');
+let l2=document.getElementById('lista2');
+if(!grupos2.length){
+placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: 0x</span><span class="pc verde">✓: 0</span><span class="pc vermelho">✕: 0</span>';
+l2.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem número depois do erro.<br>Quando o debaixo errar, o de cima vem pra cá, 3 em 3.</div>';
+}else{
+// placar da 2ª aba = acerto/erro do número de cima vs debaixo original
+let total=0,ac=0,er=0;
+for(let idx=2;idx<grupos.length;idx++){let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];for(let k=0;k<3;k++){if(ehAcerto(meio.depois[k],baixo.depois[k])!==false) continue;total++;let r=ehAcerto(cima.depois[k],meio.depois[k]);if(r===true)ac++;else if(r===false)er++;}}
+let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
+placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+total+'x</span><span class="pc verde">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+l2.innerHTML=[...grupos2].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos2,item.idx===grupos2.length-1&&!item.g.completo)).join('');
 }
-// NOVA ABA V9 - BOLINHA IGUAL HISTÓRICO COM NÚMERO + MARCA
-function renderAbaErro(){
-let grupos=getGrupos();
-let placar=document.getElementById('placarErro');
-let lista=document.getElementById('abaErroLista');
-let itens=[];
-for(let idx=2;idx<grupos.length;idx++){
-let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];
-for(let k=0;k<3;k++){
-let numMeio=meio.depois[k];
-if(numMeio===undefined) continue;
-if(ehAcerto(numMeio,baixo.depois[k])!==false) continue;
-let numCima=cima.depois[k];
-let res=ehAcerto(numCima,numMeio);
-itens.push({num:numCima,res:res});
+// ABA 3 - EM CIMA DO ERRO DA 2ª ABA - MESMO SISTEMA
+let seq3=sequenciaDepoisDoErro(grupos2);
+let grupos3=gruposDeLista(seq3);
+let placar3=document.getElementById('placar3');
+let l3=document.getElementById('lista3');
+if(!grupos3.length){
+placar3.innerHTML='<span class="pc laranja">ERRO NA 2ª ABA: 0x</span><span class="pc verde2">✓: 0</span><span class="pc vermelho">✕: 0</span>';
+l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na 2ª aba.<br>Quando o debaixo da 2ª aba errar, o de cima vem pra cá, 3 em 3, igualzinho.</div>';
+}else{
+let total=0,ac=0,er=0;
+for(let idx=2;idx<grupos2.length;idx++){let cima=grupos2[idx];let meio=grupos2[idx-1];let baixo=grupos2[idx-2];for(let k=0;k<3;k++){if(ehAcerto(meio.depois[k],baixo.depois[k])!==false) continue;total++;let r=ehAcerto(cima.depois[k],meio.depois[k]);if(r===true)ac++;else if(r===false)er++;}}
+let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
+placar3.innerHTML='<span class="pc laranja">ERRO NA 2ª ABA: '+total+'x</span><span class="pc verde2">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+l3.innerHTML=[...grupos3].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos3,item.idx===grupos3.length-1&&!item.g.completo)).join('');
 }
 }
-if(!itens.length){
-placar.innerHTML='<span class="pc laranja">DEBAIXO ERROU: 0x</span><span class="pc verde">✓: 0</span><span class="pc vermelho">✕: 0</span>';
-lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem caso onde o debaixo foi erro.<br>Quando tiver, vai aparecer aqui a bolinha com o número, igual do HISTÓRICO.</div>';
-return;
-}
-let acertou=itens.filter(r=>r.res===true).length;
-let errou=itens.filter(r=>r.res===false).length;
-let pendente=itens.filter(r=>r.res===null).length;
-let pct=(acertou+errou)?Math.round((acertou/(acertou+errou))*100):0;
-placar.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+itens.length+'x</span><span class="pc verde">✓ ACERTO: '+acertou+'</span><span class="pc vermelho">✕ ERRO: '+errou+'</span><span class="pc">% ACERTO: '+pct+'%</span>'+(pendente?'<span class="pc">⏳ Pendente: '+pendente+'</span>':'');
-lista.innerHTML='<div class="resultado-lista">'+[...itens].reverse().map(it=>{
-if(it.num===undefined) return '<div class="bola-g res-p">?</div>';
-let m=marcaDe(it.num,999);
-let marcaHtml=it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'';
-return '<div class="bola-g '+cor(it.num)+'">'+it.num+marcaHtml+'</div>';
-}).join('')+'</div>';
-}
-function abrirAba(){renderAba();document.getElementById('abaOverlay').classList.add('aberto');}
-function fecharAba(){document.getElementById('abaOverlay').classList.remove('aberto');}
-function abrirAbaErro(){renderAbaErro();document.getElementById('abaErroOverlay').classList.add('aberto');}
-function fecharAbaErro(){document.getElementById('abaErroOverlay').classList.remove('aberto');}
+function abrirAba(id){renderAbas();document.getElementById(id).classList.add('aberto');}
+function fecharAba(id){document.getElementById(id).classList.remove('aberto');}
 function pick(n){histClique.push(n);salvar();render();}
 function removerUltimo(){histClique.pop();salvar();render();}
 function limparTudo(){if(!confirm('Limpar tudo?'))return;histClique=[];localStorage.removeItem('hist_travado');localStorage.removeItem('hist_v5');localStorage.removeItem('hist_v4');localStorage.removeItem('hist_v3');localStorage.removeItem('hist_v2');render();}
