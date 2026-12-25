@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V4 CONTRARIO</title>
+<title>RAFIGASP2 - V5 ABA ERRO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -12,6 +12,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .topo{display:flex;gap:5px;align-items:center;height:60px;flex-shrink:0}
 .titulo{flex:1;background:#111;border:2px solid #D4AF37;border-radius:10px;padding:8px 12px;font-size:18px;font-weight:900;color:#D4AF37;text-align:center}
 .btn-hist{background:#00E5FF;color:#000;border:0;padding:10px 14px;border-radius:8px;font-weight:900;cursor:pointer;font-size:13px}
+.btn-erro{background:#FF6B00;color:#fff;border:0;padding:10px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:13px}
 .btn-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:10px 12px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}
@@ -41,8 +42,8 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .pisca-bar{background:#001a2a;border:2px solid #00E5FF;border-radius:10px;padding:8px 12px;text-align:center;font-size:16px;font-weight:900;color:#00E5FF;display:none}
 .pisca-bar.mostrar{display:block}
 .pisca-bar.travado{background:#0a1a0a;border-color:#00FF00;color:#00FF00}
-#abaOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:center;justify-content:center;padding:10px}
-#abaOverlay.aberto{display:flex}
+#abaOverlay,#abaErroOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:center;justify-content:center;padding:10px}
+#abaOverlay.aberto,#abaErroOverlay.aberto{display:flex}
 .aba-box{width:min(96vw,700px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .aba-top{padding:14px;text-align:center;position:relative}
 .aba-top b{font-size:18px}
@@ -52,11 +53,15 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .linha-aba.atual{border:3px solid #D4AF37}
 .aba-rodape{display:flex;gap:8px;padding:12px;border-top:1px solid #333}
 .btn-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer}
+.placar-erro{display:flex;gap:8px;padding:10px 14px;background:#111;border-bottom:1px solid #333;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:900}
+.placar-erro .pc{background:#222;padding:6px 10px;border-radius:8px}
+.placar-erro .pc.verde{color:#00FF00}.placar-erro .pc.vermelho{color:#FF5555}.placar-erro .pc.laranja{color:#FF6B00}
+.linha-erro{display:flex;gap:8px;align-items:center;background:#111;border:2px solid #333;border-radius:12px;padding:10px 12px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V4 - MESA TRAVADA 🔒 + CONTRÁRIO</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V5 - MESA TRAVADA 🔒 + ABA ERRO</div><button class="btn-hist" onclick="abrirAba()">📋 HISTÓRICO</button><button class="btn-erro" onclick="abrirAbaErro()">📉 ERRO DEBAIXO</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -65,6 +70,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
 <div id="abaOverlay" onclick="if(event.target===this)fecharAba()"><div class="aba-box"><div class="aba-top"><b>📋 NÚMEROS - POR GRUPO - ✓ = CAIU NO CONTRÁRIO</b><div class="aba-fechar" onclick="fecharAba()">✕</div></div><div class="aba-lista" id="abaLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba()">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="abaErroOverlay" onclick="if(event.target===this)fecharAbaErro()"><div class="aba-box"><div class="aba-top"><b>📉 QUANDO DEBAIXO FOI ERRO - O DE CIMA FOI O QUÊ?</b><div class="aba-fechar" onclick="fecharAbaErro()">✕</div></div><div class="placar-erro" id="placarErro"></div><div class="aba-lista" id="abaErroLista"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAbaErro()">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -73,18 +79,17 @@ const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
 const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
 function colunaDe(n){if(n===0)return 0;if(COL1.includes(n))return 1;if(COL2.includes(n))return 2;if(COL3.includes(n))return 3;return 0;}
 function contraDe(col){return [1,2,3].filter(c=>c!==col);}
-function marcaDe(num,debaixo){
-if(num===0) return '<span class="marca9 c">✓</span>';
-if(debaixo===undefined) return '';
-if(debaixo===0) return '<span class="marca9 c">✓</span>';
-let colDeb=colunaDe(debaixo);
-if(colDeb===0) return '';
-let contra=contraDe(colDeb);
-let colNum=colunaDe(num);
-if(contra.includes(colNum)) return '<span class="marca9 c">✓</span>';
-return '<span class="marca9 x">✕</span>';
+function ehAcerto(num,debaixo){
+if(num===undefined||debaixo===undefined) return null;
+if(num===0) return true;
+if(debaixo===0) return true;
+let colDeb=colunaDe(debaixo);if(colDeb===0) return null;
+return contraDe(colDeb).includes(colunaDe(num));
 }
-let histClique=JSON.parse(localStorage.getItem('hist_v4')||'[]');
+function marcaDe(num,debaixo){
+let a=ehAcerto(num,debaixo);if(a===null) return '';if(a) return '<span class="marca9 c">✓</span>';return '<span class="marca9 x">✕</span>';
+}
+let histClique=JSON.parse(localStorage.getItem('hist_v5')||'[]');
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
@@ -124,7 +129,6 @@ else{
 let ant=grupos.slice(0,-1).reverse().slice(0,5);
 histEl.innerHTML='Anteriores: '+ant.map(g=>'<span>[ <b>('+g.gatilho+')</b> '+g.depois.join(' ')+' ]</span>').join(' ');
 }
-// PISCA - V4 - DEBAIXO MANDA JOGAR AO CONTRÁRIO
 let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
 if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca'));
@@ -135,9 +139,8 @@ let pos=atual.depois.length;
 let debaixo=ant.depois[pos];
 if(debaixo===undefined){bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
 else{
-// trava se já acertou nesse grupo
 let jaAcertou=false;
-for(let k=0;k<atual.depois.length;k++){let m=marcaDe(atual.depois[k],ant.depois[k]);if(m.includes('marca9 c')){jaAcertou=true;break;}}
+for(let k=0;k<atual.depois.length;k++){if(ehAcerto(atual.depois[k],ant.depois[k])===true){jaAcertou=true;break;}}
 if(jaAcertou){bar.className='pisca-bar mostrar travado';bar.innerHTML='🔒 ACERTOU NESSE GRUPO - NÃO PISCA MAIS - ESPERA FECHAR OS 3';bar.style.display='block';}
 else if(debaixo===0){bar.className='pisca-bar mostrar travado';bar.innerHTML='DEBAIXO É 0 = ✓ - SEM PISCA NESSA POSIÇÃO';bar.style.display='block';}
 else{
@@ -153,7 +156,7 @@ nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.cl
 }
 }
 }
-renderAba();
+renderAba();renderAbaErro();
 }
 function renderAba(){
 let grupos=getGrupos();
@@ -168,15 +171,53 @@ else{depoisHtml+='<div class="bola-g x">X</div>';}
 }
 let ehAtual=item.idx===grupos.length-1&&!g.completo;
 let jaAcertou=false;
-if(idx>0){for(let k=0;k<g.depois.length;k++){if(marcaDe(g.depois[k],grupos[idx-1].depois[k]).includes('marca9 c')){jaAcertou=true;break;}}}
+if(idx>0){for(let k=0;k<g.depois.length;k++){if(ehAcerto(g.depois[k],grupos[idx-1].depois[k])===true){jaAcertou=true;break;}}}
 return '<div class="linha-aba'+(ehAtual?' atual':'')+'"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(3-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
+}).join('');
+}
+// NOVA ABA ERRO - V5 - SÓ ISSO É NOVO
+function renderAbaErro(){
+let grupos=getGrupos();
+let placar=document.getElementById('placarErro');
+let lista=document.getElementById('abaErroLista');
+let linhas=[];
+for(let idx=2;idx<grupos.length;idx++){
+let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];
+for(let k=0;k<3;k++){
+let numMeio=meio.depois[k];
+let numCima=cima.depois[k];
+if(numMeio===undefined) continue;
+let debaixoFoiErro=ehAcerto(numMeio,baixo.depois[k])===false;
+if(!debaixoFoiErro) continue;
+let cimaResultado=numCima===undefined?null:ehAcerto(numCima,numMeio);
+linhas.push({idx:idx,pos:k,debaixo:numMeio,cima:numCima,cimaResultado:cimaResultado,gatilhoCima:cima.gatilho,gatilhoMeio:meio.gatilho});
+}
+}
+if(!linhas.length){
+placar.innerHTML='<span class="pc laranja">Ainda não tem caso de debaixo com erro</span><span class="pc">Precisa de 3 grupos pra comparar</span>';
+lista.innerHTML='<div style="color:#888;text-align:center;padding:20px">Quando o debaixo errar (✕), vai aparecer aqui se o de cima acertou ou errou.<br><br>Ex: debaixo foi ✕ → de cima foi ✓ ou ✕ ?</div>';
+return;
+}
+let total=linhas.length;
+let acertou=linhas.filter(l=>l.cimaResultado===true).length;
+let errou=linhas.filter(l=>l.cimaResultado===false).length;
+let pendente=linhas.filter(l=>l.cimaResultado===null).length;
+let pct=total?Math.round((acertou/(acertou+errou||1))*100):0;
+placar.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+total+'x</span><span class="pc verde">DE CIMA ACERTOU: '+acertou+'x</span><span class="pc vermelho">DE CIMA ERROU: '+errou+'x</span><span class="pc">% ACERTO DEPOIS DO ERRO: '+pct+'%</span>'+(pendente?'<span class="pc">⏳ Pendente: '+pendente+'</span>':'');
+lista.innerHTML=[...linhas].reverse().map(l=>{
+let colDeb=colunaDe(l.debaixo);
+let txtCima=l.cima===undefined?'⏳ AGUARDANDO':l.cima+' '+(l.cimaResultado?'✅ ACERTO':'✕ ERRO');
+let corBorda=l.cimaResultado===true?'border-color:#00FF00':l.cimaResultado===false?'border-color:#FF0000':'';
+return '<div class="linha-erro" style="'+corBorda+'"><span style="font-size:12px;color:#888">'+(l.pos+1)+'ª jogada</span><span>DEBAIXO <b>('+l.gatilhoMeio+')</b> → <b>'+l.debaixo+'</b> (COL '+colDeb+') <span style="color:#FF5555;font-weight:900">✕ ERRO</span></span><span>→ DE CIMA <b>('+l.gatilhoCima+')</b> → <b>'+txtCima+'</b></span></div>';
 }).join('');
 }
 function abrirAba(){renderAba();document.getElementById('abaOverlay').classList.add('aberto');}
 function fecharAba(){document.getElementById('abaOverlay').classList.remove('aberto');}
-function pick(n){histClique.push(n);localStorage.setItem('hist_v4',JSON.stringify(histClique));render();}
-function removerUltimo(){histClique.pop();localStorage.setItem('hist_v4',JSON.stringify(histClique));render();}
-function limparTudo(){if(!confirm('Limpar tudo?'))return;histClique=[];localStorage.removeItem('hist_v4');render();}
+function abrirAbaErro(){renderAbaErro();document.getElementById('abaErroOverlay').classList.add('aberto');}
+function fecharAbaErro(){document.getElementById('abaErroOverlay').classList.remove('aberto');}
+function pick(n){histClique.push(n);localStorage.setItem('hist_v5',JSON.stringify(histClique));render();}
+function removerUltimo(){histClique.pop();localStorage.setItem('hist_v5',JSON.stringify(histClique));render();}
+function limparTudo(){if(!confirm('Limpar tudo?'))return;histClique=[];localStorage.removeItem('hist_v5');render();}
 montarMesa();render();
 </script>
 </body>
