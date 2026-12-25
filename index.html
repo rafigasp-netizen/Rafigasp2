@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - PISCA POR POSIÇÃO V57</title>
+<title>RAFIGASP2 - RESULTADO NOVO EM CIMA V58</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -364,7 +364,9 @@ else if(res[i].r===tipo) streak++;
 else break;
 }
 let linhas=getLinhasGatilhoPA(3);
-let linhasHtml=[...linhas].map((linha,idx)=>{
+let linhasComIdx=linhas.map((linha,idx)=>({linha:linha,idx:idx})).reverse();
+let linhasHtml=linhasComIdx.map((item)=>{
+let linha=item.linha; let idx=item.idx;
 if(idx===0) return '';
 let itens=linha.depois.map((num,pos)=>{
 let m=marcaDebajo(linhas,idx,pos,num);
@@ -374,7 +376,7 @@ let c=linha.depois.filter((num,pos)=>marcaDebajo(linhas,idx,pos,num).includes('m
 let e=linha.depois.filter((num,pos)=>marcaDebajo(linhas,idx,pos,num).includes('marca9 x')).length;
 return '<div class="linha-gatilho"><div class="bola-gatilho">('+linha.gatilho+')</div>'+itens+'<span style="font-size:11px;color:#888;margin-left:6px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></span></div>';
 }).join('');
-return '<div class="res-box"><b>🎯 RESULTADO - Placar depois da jogada - Gatilho 3 (0 = ✓)</b><div class="res-big"><span style="color:#00FF00">'+certos+' ✓</span> <span style="color:#666">/</span> <span style="color:#FF0000">'+erros+' ✕</span></div><div style="text-align:center;color:#aaa;font-size:12px">'+res.length+' jogadas depois do gatilho - <b style="color:#fff">'+pct+'% de acerto</b></div><div style="height:10px"></div><div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#222"><div style="width:'+pct+'%;background:#00FF00"></div><div style="flex:1;background:#FF0000"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px"><span>✓ '+pct+'%</span><span>✕ '+(100-pct)+'%</span></div><div style="text-align:center;margin-top:10px;font-size:13px">Sequência atual: '+(tipo==='CERTO'?'<b style="color:#00FF00">'+streak+' ✓ seguidos</b>':'<b style="color:#FF0000">'+streak+' ✕ seguidos</b>')+'</div></div><div class="res-box"><b>📊 Por posição depois da jogada</b><div class="res-row">'+porPos.map(p=>'<div class="res-card"><span style="font-size:12px;color:#aaa">'+(p.pos+1)+'ª jogada</span><b style="color:#00FF00">'+p.c+' ✓</b><b style="color:#FF0000">'+p.e+' ✕</b><span style="font-size:12px">'+p.pct+'% - '+p.total+' jogadas</span></div>').join('')+'</div></div><div class="res-box"><b>🕒 Últimos 10 resultados (novo → antigo)</b><div style="height:8px"></div><div class="hist-topo-chips" style="flex-wrap:wrap">'+ultimosHtml+'</div></div><div class="res-box"><b>📋 Por gatilho - depois da jogada</b><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="res-box"><b>🎯 RESULTADO - Placar depois da jogada - Gatilho 3 (0 = ✓) - Novo em cima empurrando pra baixo</b><div class="res-big"><span style="color:#00FF00">'+certos+' ✓</span> <span style="color:#666">/</span> <span style="color:#FF0000">'+erros+' ✕</span></div><div style="text-align:center;color:#aaa;font-size:12px">'+res.length+' jogadas depois do gatilho - <b style="color:#fff">'+pct+'% de acerto</b></div><div style="height:10px"></div><div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#222"><div style="width:'+pct+'%;background:#00FF00"></div><div style="flex:1;background:#FF0000"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-top:4px"><span>✓ '+pct+'%</span><span>✕ '+(100-pct)+'%</span></div><div style="text-align:center;margin-top:10px;font-size:13px">Sequência atual: '+(tipo==='CERTO'?'<b style="color:#00FF00">'+streak+' ✓ seguidos</b>':'<b style="color:#FF0000">'+streak+' ✕ seguidos</b>')+'</div></div><div class="res-box"><b>📊 Por posição depois da jogada</b><div class="res-row">'+porPos.map(p=>'<div class="res-card"><span style="font-size:12px;color:#aaa">'+(p.pos+1)+'ª jogada</span><b style="color:#00FF00">'+p.c+' ✓</b><b style="color:#FF0000">'+p.e+' ✕</b><span style="font-size:12px">'+p.pct+'% - '+p.total+' jogadas</span></div>').join('')+'</div></div><div class="res-box"><b>🕒 Últimos 10 resultados (novo → antigo)</b><div style="height:8px"></div><div class="hist-topo-chips" style="flex-wrap:wrap">'+ultimosHtml+'</div></div><div class="res-box"><b>📋 Por gatilho - depois da jogada - NOVO EM CIMA</b><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarGatilhoGenerico(qtd,titulo){
 let linhas=getLinhasGatilhoPA(qtd);
@@ -658,7 +660,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V57 - PISCA POR POSIÇÃO</b> '+status+'<span style="color:#888;font-size:11px"> Pisca só se o debaixo dessa posição foi ✕</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V58 - RESULTADO NOVO EM CIMA</b> '+status+'<span style="color:#888;font-size:11px"> Pisca só se o debaixo dessa posição foi ✕</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
