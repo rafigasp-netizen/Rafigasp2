@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP2 - UM ZERO SÓ NA MESA V66</title>
+<title>RAFIGASP2 - MESA VOLTOU CERTA, UM ZERO SÓ V67</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -85,8 +85,10 @@ body.tela-cheia-falsa #wrap{position:fixed;inset:0;z-index:10000;background:#0a0
 #neveMesa .neve-texto{font-size:10px;font-weight:900;color:#fff;background:rgba(0,0,0,0.6);display:inline-block;padding:2px 8px;border-radius:10px;margin-top:2px}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
-.cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px;grid-row:span 3 !important;grid-column:1 !important;min-height:100%}
+.cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}
+.cell-mesa.zero-vazio{background:#888 !important;color:transparent !important;border-color:#222 !important}
 .cell-mesa.to1{background:#888;font-size:11px}
+.cell-mesa.to1-vazio{background:#111 !important;color:transparent !important;border-color:#222 !important}
 .cell-mesa.num-piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
 .cell-mesa.to1.piscar-azul{border:3px solid #00E5FF!important;box-shadow:0 0 16px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);animation:piscarAzul 0.8s infinite}
@@ -252,13 +254,6 @@ f.style.left=(Math.random()*92)+'%'; f.style.animationDuration=(3+Math.random()*
 mesa.appendChild(f);
 }
 setInterval(()=>{ let mesa=document.querySelector('.mesa'); if(mesa && mesa.querySelectorAll('.neve-mesa-floco').length<30) cairNeveNaMesa(); },1200);
-function corrigirZeroMesa(){
-let grid=document.getElementById('gridMesa'); if(!grid) return;
-let zeros=grid.querySelectorAll('.cell-mesa.zero');
-if(zeros.length<=1){ if(zeros.length===1){ zeros[0].style.gridRow='span 3'; zeros[0].style.gridColumn='1'; } return; }
-for(let i=1;i<zeros.length;i++){ zeros[i].remove(); }
-zeros[0].style.gridRow='span 3'; zeros[0].style.gridColumn='1'; zeros[0].innerText='0';
-}
 function adicionarNeveAcumulada(){
 for(let k=0;k<6;k++){
 let mesa=document.querySelector('.mesa'); if(!mesa) return;
@@ -690,7 +685,7 @@ let azulHtml=azulVals.map(o=>bolaOuX(o)).join('');
 let vermHtml=vermelhoVals.map(o=>bolaOuX(o)).join('');
 return '<div class="linha-momento"><div class="grupo-azul">'+azulHtml+'</div><div class="grupo-vermelho">'+vermHtml+'</div></div>';
 }).join('');
-return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V66 - UM ZERO SÓ NA MESA</b> '+status+'<span style="color:#888;font-size:11px"> Pisca só se o debaixo dessa posição foi ✕ e o 3 em 3 atual ainda não acertou</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
+return '<div class="histo-bloco" style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎯 MOMENTO DE JOGAR - V67 - MESA VOLTOU CERTA, UM ZERO SÓ</b> '+status+'<span style="color:#888;font-size:11px"> Pisca só se o debaixo dessa posição foi ✕ e o 3 em 3 atual ainda não acertou</span><div style="height:8px"></div><div>'+linhasHtml+'</div></div>';
 }
 function montarHisto123HTML(){
 return montarHistPosicaoJuntoHTML(0,'🎯 HISTO 1 - Só o 1º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(1,'🎯 HISTO 2 - Só o 2º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHistPosicaoJuntoHTML(2,'🎯 HISTO 3 - Só o 3º de cada trio - junto - 1 em cima do outro','')+'<div style="height:12px"></div>'+montarHisto4HTML()+'<div style="height:12px"></div>'+montarMomentoJogarHTML();
@@ -1014,7 +1009,6 @@ for(let i=marcados.length-1;i>=0;i--){ if(marcados[i].r==='ERRO') q++; else brea
 return q;
 }
 function render(){
-corrigirZeroMesa();
 let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
@@ -1041,16 +1035,22 @@ if(pcTop.ativo){
   jogarBox.innerHTML='<div class="jogar-col"><b>JOGAR</b></div>';
   histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ('+numeroTravado+') - '+badge+'</div>';
 }
-corrigirZeroMesa();
 }
 function montarMesa(){
 let grid=document.getElementById('gridMesa'); if(!grid) return;
 grid.innerHTML='';
-let zero=document.createElement('div'); zero.className='cell-mesa zero'; zero.innerText='0'; zero.onclick=()=>pick(0); grid.appendChild(zero);
-let ordem=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-for(let r=0;r<3;r++){ for(let c=0;c<12;c++){ let n=ordem[r][c]; let d=document.createElement('div'); d.className='cell-mesa '+cor(n); d.innerText=n; d.onclick=(()=>{ let nn=n; return ()=>pick(nn); })(); grid.appendChild(d); } }
-let to1=document.createElement('div'); to1.className='cell-mesa to1'; to1.innerText='2 TO 1'; to1.style.gridRow='span 3'; grid.appendChild(to1);
-corrigirZeroMesa();
+let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+for(let r=0;r<3;r++){
+  let z=document.createElement('div');
+  if(r===0){ z.className='cell-mesa zero'; z.innerText='0'; z.style.gridRow='1'; }
+  else { z.className='cell-mesa zero zero-vazio'; z.innerText=''; z.style.gridRow=(r+1); }
+  z.onclick=()=>pick(0); grid.appendChild(z);
+  for(let c=0;c<12;c++){ let n=linhas[r][c]; let d=document.createElement('div'); d.className='cell-mesa '+cor(n); d.innerText=n; d.style.gridRow=(r+1); d.style.gridColumn=(c+2); d.onclick=(()=>{ let nn=n; return ()=>pick(nn); })(); grid.appendChild(d); }
+  let t=document.createElement('div');
+  if(r===2){ t.className='cell-mesa to1'; t.innerText='2 TO 1'; }
+  else { t.className='cell-mesa to1 to1-vazio'; t.innerText=''; }
+  t.style.gridRow=(r+1); t.style.gridColumn='14'; grid.appendChild(t);
+}
 }
 function pick(n){
 salvarSnapshot();
@@ -1078,7 +1078,6 @@ document.getElementById('histQtd').innerText='0 números';
 montarMesa();
 render();
 document.getElementById('histQtd').innerText=histClique.length+' números';
-setInterval(()=>{ corrigirZeroMesa(); },2000);
 </script>
 </body>
 </html>
