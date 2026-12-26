@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V42 ABA2 DE 10</title>
+<title>RAFIGASP2 - V43 ABA1 QUANTIDADE</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -61,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V42 - ABA2 DE 10 EM 10 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V43 - ABA1 QUANTIDADE 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -69,7 +69,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="pisca-bar" id="piscaBar"></div>
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
-<div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - [(GATILHO) > NÚMERO DEPOIS]</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - [(GATILHO) > NÚMERO DEPOIS]</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="placar-erro" id="placar1"></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 10 EM 10</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
@@ -93,7 +93,6 @@ let histClique=carregarHist();
 function salvar(){localStorage.setItem('hist_travado',JSON.stringify(histClique));}
 const TAM1=1;
 const PASSO1=TAM1+1;
-// V42 - UNICA MUDANCA: Aba 2 de 10 em 10, Aba 3 continua de 3 em 3
 const TAM2=10;
 const TAM3=3;
 function montarMesa(){
@@ -249,6 +248,12 @@ renderAbas();
 function renderAbas(){
 let grupos=getGrupos();
 let l1=document.getElementById('lista1');
+let p1=document.getElementById('placar1');
+// V43 - UNICA MUDANCA: quantidade na Aba 1
+let totalNum=histClique.length;
+let fechados1=grupos.filter(g=>g.completo).length;
+let formando1=grupos.length-fechados1;
+if(p1){p1.innerHTML='<span class="pc laranja">TOTAL NÚMEROS: '+totalNum+'</span><span class="pc">GRUPOS: '+grupos.length+'</span><span class="pc verde">✅ FECHADOS: '+fechados1+'</span><span class="pc">⏳ FORMANDO: '+formando1+'</span>';}
 if(!grupos.length){l1.innerHTML='<div style="color:#888;text-align:center;padding:20px">Nenhum número ainda.</div>';}
 else{l1.innerHTML=[...grupos].map((g,idx)=>({g:g,idx:idx})).reverse().map((item)=>cardGrupo(item.g,item.idx,grupos)).join('');}
 let seq2=seqDepoisDoErroGrupos(grupos);
