@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V34 SO VERDE</title>
+<title>RAFIGASP2 - V35 ABA2 ACERTOU NAO PISCA</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -27,7 +27,6 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;font-size:22px}
 .cell-mesa.to1{background:#888;color:#000;font-size:13px}
-/* V34 - SO PISCA VERDE, FICA PISCANDO ATE JOGAR */
 .cell-mesa.pisca-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00;animation:piscaV 0.8s infinite}
 @keyframes piscaV{0%,100%{opacity:1}50%{opacity:0.4}}
 .faixa-gatilho{background:#111;border:2px solid #D4AF37;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
@@ -62,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V34 - SÓ PISCA VERDE 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V35 - ABA2 JÁ ACERTOU NÃO PISCA 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -175,7 +174,6 @@ let total=erros+acertos;
 let pct=total?Math.round(acertos/total*100):0;
 return {fechados:fechados.length,erros:erros,acertos:acertos,pct:pct};
 }
-// V34 - SO VERDE: quando o numero de baixo da Aba 1 for erro, pisca verde
 function erroVerdeAba1(grupos){
 if(grupos.length<3) return null;
 let atual=grupos[grupos.length-1];
@@ -187,6 +185,15 @@ let debaixo=ant.depois[pos];
 if(debaixo===undefined) return null;
 if(ehAcerto(debaixo,antAnt.depois[pos])!==false) return null;
 return debaixo;
+}
+// V35 - UNICA MUDANCA: se o conjunto atual da Aba 2 ja tem um acerto, nao pisca
+function conjuntoAtualAba2JaAcertou(seq2){
+if(!seq2.length) return false;
+let resto=seq2.length%TAM2;
+if(resto===0) return false;
+let atualConj=seq2.slice(-resto);
+for(let it of atualConj){if(it.res===true) return true;}
+return false;
 }
 function render(){
 let esq=[...histClique].reverse().slice(0,12);
@@ -218,8 +225,9 @@ let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
 if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde'));
 let erroVerde=erroVerdeAba1(grupos);
+let bloqueiaPisca=conjuntoAtualAba2JaAcertou(seq2);
 let linhasBar=[];
-if(erroVerde!==null && erroVerde!==undefined && erroVerde!==0){
+if(!bloqueiaPisca && erroVerde!==null && erroVerde!==undefined && erroVerde!==0){
 let colDeb=colunaDe(erroVerde);
 if(colDeb!==0){
 let contra=contraDe(colDeb);
@@ -230,6 +238,8 @@ if(contra.includes(3)) nums=nums.concat(COL3);
 nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.classList.add('pisca-verde');});
 linhasBar.push('<div class="linha-verde">● VERDE - DEBAIXO DA ABA 1 ERROU '+erroVerde+' → JOGAR COLUNA '+contra.join(' / ')+' - RESULTADO VAI PRA ABA 2</div>');
 }
+} else if(bloqueiaPisca){
+linhasBar.push('<div class="linha-verde">🔒 VERDE PARADO - CONJUNTO ATUAL DA ABA 2 JÁ TEM ACERTO - SÓ COMPLETA OS 3</div>');
 }
 if(linhasBar.length){bar.className='pisca-bar mostrar';bar.innerHTML=linhasBar.join('');bar.style.display='flex';}
 else{bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
