@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V45 ABA3 HISTORICO 10</title>
+<title>RAFIGASP2 - V46 ABA3 SEM FECHADO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -61,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V45 - ABA3 HISTÓRICO 10 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V46 - ABA3 SEM FECHADO ✓✕ 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -94,7 +94,6 @@ function salvar(){localStorage.setItem('hist_travado',JSON.stringify(histClique)
 const TAM1=1;
 const PASSO1=TAM1+1;
 const TAM2=10;
-// V45 - Aba 3 = historico da Aba 1 de 10 em 10
 const TAM3=10;
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
@@ -142,14 +141,19 @@ let label=pedaco.length===tam?' <span style="font-size:11px;color:#00FF00;font-w
 return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span>'+label+'</div>';
 }).join('');
 }
-// V45 - Aba 3: historico puro da Aba 1, de 10 em 10, sem marca
+// V46 - Aba 3: SEM o texto 10 FECHADO, e com ✓/✕ do numero de cima vs numero de baixo (anterior)
 function linhasHistoricoAba3(nums,tam){
 let conjuntos=[];
-for(let i=0;i<nums.length;i+=tam){conjuntos.push(nums.slice(i,i+tam));}
-return conjuntos.reverse().map(pedaco=>{
-let travada=pedaco.length===tam?' travada':'';
-let label=pedaco.length===tam?' <span style="font-size:11px;color:#00FF00;font-weight:900">🔒 10 FECHADO</span>':' <span style="font-size:11px;color:#FFAA00">⏳ FORMANDO... '+pedaco.length+'/10</span>';
-return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(n=>'<div class="bola-g '+cor(n)+'">'+n+'</div>').join('')+'<span>]</span>'+label+'</div>';
+for(let i=0;i<nums.length;i+=tam){conjuntos.push({nums:nums.slice(i,i+tam),start:i});}
+return conjuntos.reverse().map(cj=>{
+let travada=cj.nums.length===tam?' travada':'';
+let bolas=cj.nums.map((n,pos)=>{
+let gi=cj.start+pos;
+let m='';
+if(gi>0){m=marcaDe(n,nums[gi-1]);}
+return '<div class="bola-g '+cor(n)+'">'+n+m+'</div>';
+}).join('');
+return '<div class="linha-aba'+travada+'"><span>[</span>'+bolas+'<span>]</span></div>';
 }).join('');
 }
 function conjuntosDeSeq(seq,tam){
@@ -275,7 +279,6 @@ let p=placarPorConjunto(seq2,TAM2);
 placar2.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 10 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+p.pct+'%</span>';
 l2.innerHTML=linhasTravadasReverso(seq2,TAM2);
 }
-// V45 - Aba 3 = historico completo da Aba 1, de 10 em 10
 let placar3=document.getElementById('placar3');
 let l3=document.getElementById('lista3');
 if(!histClique.length){
