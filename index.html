@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V40 ABA2 DE 4</title>
+<title>RAFIGASP2 - V41 ABA2 DE 2</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -61,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V40 - ABA2 DE 4 EM 4 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V41 - ABA2 DE 2 EM 2 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -70,7 +70,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
 <div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - [(GATILHO) > NÚMERO DEPOIS]</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 4 EM 4</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 2 EM 2</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
@@ -93,8 +93,8 @@ let histClique=carregarHist();
 function salvar(){localStorage.setItem('hist_travado',JSON.stringify(histClique));}
 const TAM1=1;
 const PASSO1=TAM1+1;
-// V40 - UNICA MUDANCA: Aba 2 de 4 em 4, Aba 3 continua de 3 em 3
-const TAM2=4;
+// V41 - UNICA MUDANCA: Aba 2 de 2 em 2, Aba 3 continua de 3 em 3
+const TAM2=2;
 const TAM3=3;
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
@@ -240,7 +240,7 @@ nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.cl
 linhasBar.push('<div class="linha-verde">● VERDE - DEBAIXO DA ABA 1 ERROU '+erroVerde+' → JOGAR COLUNA '+contra.join(' / ')+' - RESULTADO VAI PRA ABA 2</div>');
 }
 } else if(bloqueiaPisca){
-linhasBar.push('<div class="linha-verde">🔒 VERDE PARADO - CONJUNTO ATUAL DA ABA 2 JÁ TEM ACERTO - SÓ COMPLETA OS 4</div>');
+linhasBar.push('<div class="linha-verde">🔒 VERDE PARADO - CONJUNTO ATUAL DA ABA 2 JÁ TEM ACERTO - SÓ COMPLETA OS 2</div>');
 }
 if(linhasBar.length){bar.className='pisca-bar mostrar';bar.innerHTML=linhasBar.join('');bar.style.display='flex';}
 else{bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
@@ -255,11 +255,11 @@ let seq2=seqDepoisDoErroGrupos(grupos);
 let placar2=document.getElementById('placar2');
 let l2=document.getElementById('lista2');
 if(!seq2.length){
-placar2.innerHTML='<span class="pc laranja">CONJUNTOS: 0</span><span class="pc verde">✓ CONJ COM ACERTO: 0</span><span class="pc vermelho">✕ CONJ 4 ERROS: 0</span>';
+placar2.innerHTML='<span class="pc laranja">CONJUNTOS: 0</span><span class="pc verde">✓ CONJ COM ACERTO: 0</span><span class="pc vermelho">✕ CONJ 2 ERROS: 0</span>';
 l2.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem número depois do erro.</div>';
 }else{
 let p=placarPorConjunto(seq2,TAM2);
-placar2.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 4 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+p.pct+'%</span>';
+placar2.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 2 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+p.pct+'%</span>';
 l2.innerHTML=linhasTravadasReverso(seq2,TAM2);
 }
 let conjuntos2=[];
