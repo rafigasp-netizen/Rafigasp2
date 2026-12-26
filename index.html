@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V32 PISCA COLUNA</title>
+<title>RAFIGASP2 - V34 SO VERDE</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -26,14 +26,10 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;min-width:0;min-height:44px;overflow:hidden}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;font-size:22px}
-.cell-mesa.to1{background:#888;color:#000;font-size:13px;font-weight:900}
-/* V32 - PISCA NA COLUNA (no 2 TO 1), NAO NOS NUMEROS */
-.cell-mesa.to1.pisca-verde{border:3px solid #00FF00!important;box-shadow:0 0 18px #00FF00;background:#00FF00;color:#000;animation:piscaV 0.8s infinite}
-.cell-mesa.to1.pisca-amarelo{border:3px solid #FFFF00!important;box-shadow:0 0 22px #FFFF00;background:#FFFF00;color:#000;animation:piscaA 0.8s infinite}
-.cell-mesa.to1.pisca-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 18px #FF0000;background:#FF0000;color:#fff;animation:piscaR 0.8s infinite}
+.cell-mesa.to1{background:#888;color:#000;font-size:13px}
+/* V34 - SO PISCA VERDE, FICA PISCANDO ATE JOGAR */
+.cell-mesa.pisca-verde{border:3px solid #00FF00!important;box-shadow:0 0 14px #00FF00;animation:piscaV 0.8s infinite}
 @keyframes piscaV{0%,100%{opacity:1}50%{opacity:0.4}}
-@keyframes piscaA{0%,100%{opacity:1}50%{opacity:0.3}}
-@keyframes piscaR{0%,100%{opacity:1}50%{opacity:0.4}}
 .faixa-gatilho{background:#111;border:2px solid #D4AF37;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .gatilho-atual{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:18px;font-weight:900}
 .gatilho-atual .lbl{font-size:12px;color:#D4AF37}
@@ -48,8 +44,6 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .pisca-bar{background:#111;border:2px solid #333;border-radius:10px;padding:8px 12px;text-align:center;font-size:14px;font-weight:900;display:none;flex-direction:column;gap:4px}
 .pisca-bar.mostrar{display:flex}
 .pisca-bar .linha-verde{color:#00FF00}
-.pisca-bar .linha-amarelo{color:#FFFF00}
-.pisca-bar .linha-vermelho{color:#FF5555}
 .abaOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:400;align-items:center;justify-content:center;padding:10px}
 .abaOverlay.aberto{display:flex}
 .aba-box{width:min(96vw,700px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
@@ -68,7 +62,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V32 - PISCA NA COLUNA 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V34 - SÓ PISCA VERDE 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -104,11 +98,10 @@ const TAM2=3;
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-let colDaLinha=[3,2,1];
 let z=document.createElement('div');z.className='cell-mesa zero';z.innerText='0';z.style.gridRow='1 / span 3';z.style.gridColumn='1';z.onclick=()=>pick(0);z.dataset.num=0;grid.appendChild(z);
 for(let r=0;r<3;r++){
-for(let c=0;c<12;c++){let n=linhas[r][c];let d=document.createElement('div');d.className='cell-mesa '+cor(n);d.innerText=n;d.dataset.num=n;d.dataset.col=colDaLinha[r];d.style.gridRow=(r+1);d.style.gridColumn=(c+2);d.onclick=(()=>{let nn=n;return ()=>pick(nn);})();grid.appendChild(d);}
-let t=document.createElement('div');t.className='cell-mesa to1';t.innerText='2 TO 1';t.style.gridRow=(r+1);t.style.gridColumn='14';t.dataset.col=colDaLinha[r];t.dataset.to1=colDaLinha[r];grid.appendChild(t);
+for(let c=0;c<12;c++){let n=linhas[r][c];let d=document.createElement('div');d.className='cell-mesa '+cor(n);d.innerText=n;d.dataset.num=n;d.style.gridRow=(r+1);d.style.gridColumn=(c+2);d.onclick=(()=>{let nn=n;return ()=>pick(nn);})();grid.appendChild(d);}
+let t=document.createElement('div');t.className='cell-mesa to1';t.innerText='2 TO 1';t.style.gridRow=(r+1);t.style.gridColumn='14';grid.appendChild(t);
 }}
 function getGrupos(){
 let grupos=[];
@@ -182,7 +175,8 @@ let total=erros+acertos;
 let pct=total?Math.round(acertos/total*100):0;
 return {fechados:fechados.length,erros:erros,acertos:acertos,pct:pct};
 }
-function erroVerde(grupos){
+// V34 - SO VERDE: quando o numero de baixo da Aba 1 for erro, pisca verde
+function erroVerdeAba1(grupos){
 if(grupos.length<3) return null;
 let atual=grupos[grupos.length-1];
 if(atual.completo) return null;
@@ -193,36 +187,6 @@ let debaixo=ant.depois[pos];
 if(debaixo===undefined) return null;
 if(ehAcerto(debaixo,antAnt.depois[pos])!==false) return null;
 return debaixo;
-}
-function erroAmarelo(grupos){
-if(grupos.length<3) return null;
-let atual=grupos[grupos.length-1];
-if(atual.completo) return null;
-let pos=atual.depois.length;
-let meio=grupos[grupos.length-2];
-let baixo=grupos[grupos.length-3];
-let numMeio=meio.depois[pos];
-if(numMeio===undefined) return null;
-if(ehAcerto(numMeio,baixo.depois[pos])!==false) return null;
-return numMeio;
-}
-function erroVermelho(seq2){
-if(!seq2.length) return null;
-let conjs=conjuntosDeSeq(seq2);
-if(conjs.length<1) return null;
-let ultimo=conjs[conjs.length-1];
-let pos2;let debaixo2=null;
-if(ultimo.length<TAM2){
-pos2=ultimo.length;
-if(conjs.length>=2){ debaixo2=conjs[conjs.length-2][pos2]; }
-else { return null; }
-} else {
-pos2=0;
-debaixo2=ultimo[0];
-}
-if(!debaixo2) return null;
-if(debaixo2.res!==false) return null;
-return debaixo2.num;
 }
 function render(){
 let esq=[...histClique].reverse().slice(0,12);
@@ -252,29 +216,21 @@ for(let i=0;i<seq2.length;i+=TAM2){conjuntos2.push(seq2.slice(i,i+TAM2));}
 let seq3=seqNovaAbaDaSegunda(conjuntos2);
 let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
-if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde','pisca-amarelo','pisca-vermelho'));
-let erro1=erroVerde(grupos);
-let erro2=erroAmarelo(grupos);
-let erro3=erroVermelho(seq2);
+if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde'));
+let erroVerde=erroVerdeAba1(grupos);
 let linhasBar=[];
-// V32 - PISCA NA COLUNA (2 TO 1), NAO NOS NUMEROS, NAO NAS ABAS
-function piscaColuna(erro,classe){
-if(erro===null||erro===undefined||erro===0) return null;
-let colDeb=colunaDe(erro);
-if(colDeb===0) return null;
+if(erroVerde!==null && erroVerde!==undefined && erroVerde!==0){
+let colDeb=colunaDe(erroVerde);
+if(colDeb!==0){
 let contra=contraDe(colDeb);
-contra.forEach(col=>{
-let elTo1=grid.querySelector('[data-to1="'+col+'"]');
-if(elTo1) elTo1.classList.add(classe);
-});
-return {erro:erro,contra:contra};
+let nums=[];
+if(contra.includes(1)) nums=nums.concat(COL1);
+if(contra.includes(2)) nums=nums.concat(COL2);
+if(contra.includes(3)) nums=nums.concat(COL3);
+nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.classList.add('pisca-verde');});
+linhasBar.push('<div class="linha-verde">● VERDE - DEBAIXO DA ABA 1 ERROU '+erroVerde+' → JOGAR COLUNA '+contra.join(' / ')+' - RESULTADO VAI PRA ABA 2</div>');
 }
-let r1=piscaColuna(erro1,'pisca-verde');
-let r2=piscaColuna(erro2,'pisca-amarelo');
-let r3=piscaColuna(erro3,'pisca-vermelho');
-if(r1) linhasBar.push('<div class="linha-verde">● VERDE - COLUNA - DEBAIXO ABA 1 ERROU '+r1.erro+' → JOGAR COLUNA '+r1.contra.join(' / ')+'</div>');
-if(r2) linhasBar.push('<div class="linha-amarelo">● AMARELO - COLUNA - DEBAIXO ABA 1 ERROU '+r2.erro+' → JOGAR COLUNA '+r2.contra.join(' / ')+' - RESULTADO VAI PRA ABA 2</div>');
-if(r3) linhasBar.push('<div class="linha-vermelho">● VERMELHO - COLUNA - DEBAIXO ABA 2 ERROU '+r3.erro+' → JOGAR COLUNA '+r3.contra.join(' / ')+'</div>');
+}
 if(linhasBar.length){bar.className='pisca-bar mostrar';bar.innerHTML=linhasBar.join('');bar.style.display='flex';}
 else{bar.className='pisca-bar';bar.innerHTML='';bar.style.display='none';}
 renderAbas();
@@ -304,8 +260,8 @@ if(!seq3.length){
 placar3.innerHTML='<span class="pc laranja">CONJUNTOS: 0</span><span class="pc verde2">✓ CONJ COM ACERTO: 0</span><span class="pc vermelho">✕ CONJ 3 ERROS: 0</span>';
 l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na Aba 2.</div>';
 }else{
-let p=placarPorConjunto(seq3);
-placar3.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde2">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 3 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+let p3=placarPorConjunto(seq3);
+placar3.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p3.fechados+'</span><span class="pc verde2">✓ CONJ COM ACERTO: '+p3.acertos+'</span><span class="pc vermelho">✕ CONJ 3 ERROS: '+p3.erros+'</span><span class="pc">% ACERTO: '+p3.pct+'%</span>';
 l3.innerHTML=linhasTravadasReverso(seq3);
 }
 }
