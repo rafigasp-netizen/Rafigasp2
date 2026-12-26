@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V29 GATILHO 5X</title>
+<title>RAFIGASP2 - V30 ABA2 3 PLACAR CONJ</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -67,7 +67,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V29 - GATILHO + 5X 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V30 - ABA2 3 EM 3 PLACAR CONJ 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -76,8 +76,8 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
 <div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - GATILHO + X X X X X</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - GATILHO + X X X X X</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - GATILHO + X X X X X</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -98,9 +98,10 @@ return [];
 let histClique=carregarHist();
 function salvar(){localStorage.setItem('hist_travado',JSON.stringify(histClique));}
 let piscaTimer=null;
-// V29 - TAMANHO DO GRUPO = 5 (GATILHO + X X X X X)
-const TAM=5;
-const PASSO=TAM+1;
+// V30 - ABA 1 = 5 (GATILHO + 5), ABA 2 e ABA 3 = 3 em 3
+const TAM1=5;
+const PASSO1=TAM1+1;
+const TAM2=3;
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
@@ -111,24 +112,24 @@ let t=document.createElement('div');t.className='cell-mesa to1';t.innerText='2 T
 }}
 function getGrupos(){
 let grupos=[];
-for(let i=0;i<histClique.length;i+=PASSO){grupos.push({gatilho:histClique[i],depois:histClique.slice(i+1,i+1+TAM),completo:histClique.slice(i+1,i+1+TAM).length===TAM});}
+for(let i=0;i<histClique.length;i+=PASSO1){grupos.push({gatilho:histClique[i],depois:histClique.slice(i+1,i+1+TAM1),completo:histClique.slice(i+1,i+1+TAM1).length===TAM1});}
 return grupos;
 }
 function cardGrupo(g,idx,grupos){
 let depoisHtml='';
-for(let k=0;k<TAM;k++){
+for(let k=0;k<TAM1;k++){
 if(k<g.depois.length){let n=g.depois[k];let m=idx>0?marcaDe(n,grupos[idx-1].depois[k]):'';depoisHtml+='<div class="bola-g '+cor(n)+'">'+n+m+'</div>';}
 else{depoisHtml+='<div class="bola-g x">X</div>';}
 }
 let jaAcertou=false;
 if(idx>0){for(let k=0;k<g.depois.length;k++){if(ehAcerto(g.depois[k],grupos[idx-1].depois[k])===true){jaAcertou=true;break;}}}
-return '<div class="linha-aba"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(TAM-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
+return '<div class="linha-aba"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(TAM1-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
 }
 function seqDepoisDoErroGrupos(grupos){
 let seq=[];
 for(let idx=2;idx<grupos.length;idx++){
 let cima=grupos[idx];let meio=grupos[idx-1];let baixo=grupos[idx-2];
-for(let k=0;k<TAM;k++){
+for(let k=0;k<TAM1;k++){
 let numMeio=meio.depois[k];
 if(numMeio===undefined) continue;
 if(ehAcerto(numMeio,baixo.depois[k])!==false) continue;
@@ -140,10 +141,10 @@ return seq;
 }
 function linhasTravadasReverso(seq){
 let conjuntos=[];
-for(let i=0;i<seq.length;i+=TAM){conjuntos.push(seq.slice(i,i+TAM));}
+for(let i=0;i<seq.length;i+=TAM2){conjuntos.push(seq.slice(i,i+TAM2));}
 return conjuntos.reverse().map(pedaco=>{
-let travada=pedaco.length===TAM?' travada':'';
-let label=pedaco.length===TAM?' <span style="font-size:11px;color:#00FF00;font-weight:900">🔒 TRAVADO</span>':' <span style="font-size:11px;color:#FFAA00">⏳ FORMANDO...</span>';
+let travada=pedaco.length===TAM2?' travada':'';
+let label=pedaco.length===TAM2?' <span style="font-size:11px;color:#00FF00;font-weight:900">🔒 TRAVADO</span>':' <span style="font-size:11px;color:#FFAA00">⏳ FORMANDO...</span>';
 return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span>'+label+'</div>';
 }).join('');
 }
@@ -152,7 +153,7 @@ let out=[];
 for(let idx=1;idx<conjuntos2Cronologico.length;idx++){
 let cima=conjuntos2Cronologico[idx];
 let debaixo=conjuntos2Cronologico[idx-1];
-for(let k=0;k<TAM;k++){
+for(let k=0;k<TAM2;k++){
 let dItem=debaixo[k];
 if(!dItem) continue;
 if(dItem.res!==false) continue;
@@ -164,8 +165,23 @@ return out;
 }
 function conjuntosDeSeq(seq){
 let c=[];
-for(let i=0;i<seq.length;i+=TAM){c.push(seq.slice(i,i+TAM));}
+for(let i=0;i<seq.length;i+=TAM2){c.push(seq.slice(i,i+TAM2));}
 return c;
+}
+// V30 - PLACAR POR CONJUNTO: conjunto de 3 vale por 1. 3 erros = 1 erro. Pelo menos 1 acerto = 1 acerto.
+function placarPorConjunto(seq){
+let conjs=conjuntosDeSeq(seq);
+let fechados=conjs.filter(c=>c.length===TAM2);
+let erros=0;let acertos=0;
+fechados.forEach(c=>{
+let qtdErro=c.filter(it=>it.res===false).length;
+let qtdAcerto=c.filter(it=>it.res===true).length;
+if(qtdErro===TAM2) erros++;
+else if(qtdAcerto>=1) acertos++;
+});
+let total=erros+acertos;
+let pct=total?Math.round(acertos/total*100):0;
+return {fechados:fechados.length,erros:erros,acertos:acertos,pct:pct};
 }
 function erroVerde(grupos){
 if(grupos.length<3) return null;
@@ -197,7 +213,7 @@ let conjs=conjuntosDeSeq(seq2);
 if(conjs.length<1) return null;
 let ultimo=conjs[conjs.length-1];
 let pos2;let debaixo2=null;
-if(ultimo.length<TAM){
+if(ultimo.length<TAM2){
 pos2=ultimo.length;
 if(conjs.length>=2){ debaixo2=conjs[conjs.length-2][pos2]; }
 else { return null; }
@@ -219,11 +235,11 @@ if(!atual){el.innerHTML='<span class="lbl">ESPERANDO GATILHO - clique num númer
 else{
 let ant=grupos.length>=2?grupos[grupos.length-2]:null;
 let depoisHtml='';
-for(let k=0;k<TAM;k++){
+for(let k=0;k<TAM1;k++){
 if(k<atual.depois.length){let n=atual.depois[k];let m=ant?marcaDe(n,ant.depois[k]):'';depoisHtml+='<div class="bola-g '+cor(n)+'">'+n+m+'</div>';}
 else{depoisHtml+='<div class="bola-g x">X</div>';}
 }
-el.innerHTML='<span class="lbl">GATILHO ATUAL</span><span>[</span><div class="bola-g gatilho '+cor(atual.gatilho)+'">('+atual.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span class="lbl">'+(atual.completo?'✅ FECHOU - próximo vira gatilho':'⏳ Faltam '+(TAM-atual.depois.length)+' número(s)')+'</span>';
+el.innerHTML='<span class="lbl">GATILHO ATUAL</span><span>[</span><div class="bola-g gatilho '+cor(atual.gatilho)+'">('+atual.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span class="lbl">'+(atual.completo?'✅ FECHOU - próximo vira gatilho':'⏳ Faltam '+(TAM1-atual.depois.length)+' número(s)')+'</span>';
 }
 let histEl=document.getElementById('gatilhoHist');
 if(grupos.length<=1){histEl.innerHTML='';}
@@ -233,7 +249,7 @@ histEl.innerHTML='Anteriores: '+ant.map(g=>'<span>[ <b>('+g.gatilho+')</b> '+g.d
 }
 let seq2=seqDepoisDoErroGrupos(grupos);
 let conjuntos2=[];
-for(let i=0;i<seq2.length;i+=TAM){conjuntos2.push(seq2.slice(i,i+TAM));}
+for(let i=0;i<seq2.length;i+=TAM2){conjuntos2.push(seq2.slice(i,i+TAM2));}
 let seq3=seqNovaAbaDaSegunda(conjuntos2);
 let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
@@ -277,24 +293,24 @@ let seq2=seqDepoisDoErroGrupos(grupos);
 let placar2=document.getElementById('placar2');
 let l2=document.getElementById('lista2');
 if(!seq2.length){
-placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: 0x</span><span class="pc verde">✓: 0</span><span class="pc vermelho">✕: 0</span>';
+placar2.innerHTML='<span class="pc laranja">CONJUNTOS: 0</span><span class="pc verde">✓ CONJ COM ACERTO: 0</span><span class="pc vermelho">✕ CONJ 3 ERROS: 0</span>';
 l2.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem número depois do erro.</div>';
 }else{
-let ac=seq2.filter(s=>s.res===true).length;let er=seq2.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
-placar2.innerHTML='<span class="pc laranja">DEBAIXO ERROU: '+seq2.length+'x</span><span class="pc verde">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+let p=placarPorConjunto(seq2);
+placar2.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 3 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+p.pct+'%</span>';
 l2.innerHTML=linhasTravadasReverso(seq2);
 }
 let conjuntos2=[];
-for(let i=0;i<seq2.length;i+=TAM){conjuntos2.push(seq2.slice(i,i+TAM));}
+for(let i=0;i<seq2.length;i+=TAM2){conjuntos2.push(seq2.slice(i,i+TAM2));}
 let seq3=seqNovaAbaDaSegunda(conjuntos2);
 let placar3=document.getElementById('placar3');
 let l3=document.getElementById('lista3');
 if(!seq3.length){
-placar3.innerHTML='<span class="pc laranja">ERRO NA ABA 2: 0x</span><span class="pc verde2">✓: 0</span><span class="pc vermelho">✕: 0</span>';
+placar3.innerHTML='<span class="pc laranja">CONJUNTOS: 0</span><span class="pc verde2">✓ CONJ COM ACERTO: 0</span><span class="pc vermelho">✕ CONJ 3 ERROS: 0</span>';
 l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na Aba 2.</div>';
 }else{
-let ac=seq3.filter(s=>s.res===true).length;let er=seq3.filter(s=>s.res===false).length;let pct=(ac+er)?Math.round(ac/(ac+er)*100):0;
-placar3.innerHTML='<span class="pc laranja">ERRO NA ABA 2: '+seq3.length+'x</span><span class="pc verde2">✓ ACERTO: '+ac+'</span><span class="pc vermelho">✕ ERRO: '+er+'</span><span class="pc">% ACERTO: '+pct+'%</span>';
+let p=placarPorConjunto(seq3);
+placar3.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde2">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 3 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+p.pct+'%</span>';
 l3.innerHTML=linhasTravadasReverso(seq3);
 }
 }
