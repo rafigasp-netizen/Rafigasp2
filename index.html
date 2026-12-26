@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V51 PISCA 2 VERTICAL</title>
+<title>RAFIGASP2 - V52 PISCA SO DEBAIXO ERRO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -62,7 +62,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V51 - PISCA 2 ERROS VERTICAL 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-erro3" onclick="abrirAba('aba4')">🟣 ABA 4</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V52 - PISCA SÓ DEBAIXO ERRO 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-erro3" onclick="abrirAba('aba4')">🟣 ABA 4</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -205,20 +205,24 @@ let total=erros+acertos;
 let pct=total?Math.round(acertos/total*100):0;
 return {fechados:fechados.length,erros:erros,acertos:acertos,pct:pct};
 }
-// V51 - UNICA MUDANCA: pisca quando tem 2 erros um em cima do outro na mesma posicao da Aba 3
-function piscaDoisErrosVertical(){
+// V52 - UNICA MUDANCA: pisca SO no grupo mais novo, SO se o debaixo for erro, e SO depois de 2 erros
+function piscaSoDebaxoErro(){
 let grupos=gruposAba3(histClique,TAM3);
 if(grupos.length<3) return null;
-for(let gi=grupos.length-1;gi>=2;gi--){
+let gi=grupos.length-1;
+let cimaG=grupos[gi];
+let meioG=grupos[gi-1];
+let baixoG=grupos[gi-2];
 for(let pos=0;pos<TAM3;pos++){
-let cima=grupos[gi][pos];
-let meio=grupos[gi-1][pos];
-let baixo=grupos[gi-2][pos];
+let cima=cimaG[pos];
+let meio=meioG[pos];
+let baixo=baixoG[pos];
 if(cima===undefined||meio===undefined||baixo===undefined) continue;
-if(ehAcerto(cima,meio)===false && ehAcerto(meio,baixo)===false){
-return {debaixo:meio,cima:cima,pos:pos,gi:gi};
-}
-}
+// 1) debaixo (meio) tem que ser erro contra o baixo
+if(ehAcerto(meio,baixo)!==false) continue;
+// 2) de cima tem que ser erro contra o debaixo -> sao 2 erros
+if(ehAcerto(cima,meio)!==false) continue;
+return {debaixo:meio,cima:cima,pos:pos};
 }
 return null;
 }
@@ -260,7 +264,7 @@ histEl.innerHTML='Anteriores: '+ant.map(g=>'<span>[ <b>('+g.gatilho+')</b> &gt; 
 let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
 if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde'));
-let dois=piscaDoisErrosVertical();
+let dois=piscaSoDebaxoErro();
 let linhasBar=[];
 if(dois){
 let colDeb=colunaDe(dois.cima);
@@ -271,7 +275,7 @@ if(contra.includes(1)) nums=nums.concat(COL1);
 if(contra.includes(2)) nums=nums.concat(COL2);
 if(contra.includes(3)) nums=nums.concat(COL3);
 nums.forEach(n=>{let el2=grid.querySelector('[data-num="'+n+'"]');if(el2) el2.classList.add('pisca-verde');});
-linhasBar.push('<div class="linha-verde">● VERDE - 2 ERROS VERTICAL: '+dois.debaixo+' ✕ '+dois.cima+' ✕ → JOGAR CONTRA '+dois.cima+' = COLUNA '+contra.join(' / ')+'</div>');
+linhasBar.push('<div class="linha-verde">● VERDE - DEBAIXO ERRO + 2 ERROS: '+dois.debaixo+' ✕ '+dois.cima+' ✕ → JOGAR CONTRA '+dois.cima+' = COLUNA '+contra.join(' / ')+'</div>');
 }
 }
 if(linhasBar.length){bar.className='pisca-bar mostrar';bar.innerHTML=linhasBar.join('');bar.style.display='flex';}
