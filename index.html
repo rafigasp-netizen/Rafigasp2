@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V47 ABA3 GATILHO 10</title>
+<title>RAFIGASP2 - V48 ABA4 CIMA DO ERRO</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -14,6 +14,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 .btn-hist{background:#00E5FF;color:#000;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
 .btn-erro{background:#FF6B00;color:#fff;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
 .btn-erro2{background:#00FF88;color:#000;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
+.btn-erro3{background:#FF00FF;color:#fff;border:0;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
 .btn-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:10px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}
@@ -61,7 +62,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V47 - ABA3 GATILHO 10 DEBAIXO 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V48 - ABA4 CIMA DO ERRO 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-erro3" onclick="abrirAba('aba4')">🟣 ABA 4</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -72,6 +73,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - [(GATILHO) > NÚMERO DEPOIS]</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="placar-erro" id="placar1"></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 10 EM 10</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - HISTÓRICO ABA 1 DE 10 EM 10</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba4" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba4')"><div class="aba-box"><div class="aba-top"><b>🟣 ABA 4 - NÚMERO DE CIMA DO ERRO DE BAIXO</b><div class="aba-fechar" onclick="fecharAba('aba4')">✕</div></div><div class="placar-erro" id="placar4"></div><div class="aba-lista" id="lista4"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba4')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -95,6 +97,7 @@ const TAM1=1;
 const PASSO1=TAM1+1;
 const TAM2=10;
 const TAM3=10;
+const TAM4=10;
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
@@ -141,7 +144,6 @@ let label=pedaco.length===tam?' <span style="font-size:11px;color:#00FF00;font-w
 return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span>'+label+'</div>';
 }).join('');
 }
-// V47 - Aba 3 CORRETA: primeiros 10 de baixo = gatilho SEM marca. De cima marca na MESMA posicao contra o de baixo.
 function linhasHistoricoAba3(nums,tam){
 let grupos=[];
 for(let i=0;i<nums.length;i+=tam){grupos.push(nums.slice(i,i+tam));}
@@ -160,6 +162,30 @@ if(gi===0){tag='<span style="font-size:11px;color:#D4AF37;font-weight:900">⭐ G
 return {html:'<div class="linha-aba'+travada+'"><span>[</span>'+bolas+'<span>]</span>'+tag+'</div>',gi:gi};
 });
 return itens.reverse().map(x=>x.html).join('');
+}
+// V48 - UNICA MUDANCA: Aba 4 = numero de cima quando o de baixo e erro na Aba 3
+function gruposAba3(nums,tam){
+let g=[];
+for(let i=0;i<nums.length;i+=tam){g.push(nums.slice(i,i+tam));}
+return g;
+}
+function seqAba4(nums,tam){
+let grupos=gruposAba3(nums,tam);
+let out=[];
+for(let gi=1;gi<grupos.length-1;gi++){
+let debaixoGrupo=grupos[gi];
+let abaixoGrupo=grupos[gi-1];
+let cimaGrupo=grupos[gi+1];
+for(let pos=0;pos<tam;pos++){
+let debaixo=debaixoGrupo[pos];
+let abaixo=abaixoGrupo[pos];
+let cima=cimaGrupo[pos];
+if(debaixo===undefined||abaixo===undefined||cima===undefined) continue;
+if(ehAcerto(debaixo,abaixo)!==false) continue;
+out.push({num:cima,res:ehAcerto(cima,debaixo),debaixo:debaixo});
+}
+}
+return out;
 }
 function conjuntosDeSeq(seq,tam){
 let c=[];
@@ -294,6 +320,20 @@ let grupos3=Math.ceil(histClique.length/TAM3);
 let fechados3=Math.floor(histClique.length/TAM3);
 placar3.innerHTML='<span class="pc laranja">TOTAL NÚMEROS: '+histClique.length+'</span><span class="pc">GRUPOS DE 10: '+grupos3+'</span><span class="pc verde2">✅ FECHADOS: '+fechados3+'</span><span class="pc">⏳ FORMANDO: '+(grupos3-fechados3)+'</span>';
 l3.innerHTML=linhasHistoricoAba3(histClique,TAM3);
+}
+let seq4=seqAba4(histClique,TAM3);
+let placar4=document.getElementById('placar4');
+let l4=document.getElementById('lista4');
+if(!seq4.length){
+placar4.innerHTML='<span class="pc laranja">TOTAL: 0</span><span class="pc">GRUPOS DE 10: 0</span>';
+l4.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem número de cima de erro de baixo.</div>';
+}else{
+let grupos4=Math.ceil(seq4.length/TAM4);
+let fechados4=Math.floor(seq4.length/TAM4);
+let ac4=seq4.filter(x=>x.res===true).length;
+let er4=seq4.filter(x=>x.res===false).length;
+placar4.innerHTML='<span class="pc laranja">TOTAL: '+seq4.length+'</span><span class="pc">GRUPOS DE 10: '+grupos4+'</span><span class="pc verde">✓ ACERTOS: '+ac4+'</span><span class="pc vermelho">✕ ERROS: '+er4+'</span><span class="pc">✅ FECHADOS: '+fechados4+'</span>';
+l4.innerHTML=linhasTravadasReverso(seq4,TAM4);
 }
 }
 function abrirAba(id){renderAbas();document.getElementById(id).classList.add('aberto');}
