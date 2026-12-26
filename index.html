@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V44 ABA1 PLACAR</title>
+<title>RAFIGASP2 - V45 ABA3 HISTORICO 10</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -61,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V44 - ABA1 PLACAR ACERTO ERRO 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V45 - ABA3 HISTÓRICO 10 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -71,7 +71,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </div></div>
 <div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - [(GATILHO) > NÚMERO DEPOIS]</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="placar-erro" id="placar1"></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 10 EM 10</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
-<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - HISTÓRICO ABA 1 DE 10 EM 10</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 function cor(n){if(n===0)return 'green';return REDS.includes(n)?'red':'black';}
@@ -94,7 +94,8 @@ function salvar(){localStorage.setItem('hist_travado',JSON.stringify(histClique)
 const TAM1=1;
 const PASSO1=TAM1+1;
 const TAM2=10;
-const TAM3=3;
+// V45 - Aba 3 = historico da Aba 1 de 10 em 10
+const TAM3=10;
 function montarMesa(){
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
@@ -141,20 +142,15 @@ let label=pedaco.length===tam?' <span style="font-size:11px;color:#00FF00;font-w
 return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(it=>'<div class="bola-g '+cor(it.num)+'">'+it.num+(it.res===true?'<span class="marca9 c">✓</span>':it.res===false?'<span class="marca9 x">✕</span>':'')+'</div>').join('')+'<span>]</span>'+label+'</div>';
 }).join('');
 }
-function seqNovaAbaDaSegunda(conjuntos2Cronologico){
-let out=[];
-for(let idx=1;idx<conjuntos2Cronologico.length;idx++){
-let cima=conjuntos2Cronologico[idx];
-let debaixo=conjuntos2Cronologico[idx-1];
-for(let k=0;k<TAM2;k++){
-let dItem=debaixo[k];
-if(!dItem) continue;
-if(dItem.res!==false) continue;
-let cItem=cima[k];
-if(cItem) out.push({num:cItem.num,res:ehAcerto(cItem.num,dItem.num),debaixo:dItem.num});
-}
-}
-return out;
+// V45 - Aba 3: historico puro da Aba 1, de 10 em 10, sem marca
+function linhasHistoricoAba3(nums,tam){
+let conjuntos=[];
+for(let i=0;i<nums.length;i+=tam){conjuntos.push(nums.slice(i,i+tam));}
+return conjuntos.reverse().map(pedaco=>{
+let travada=pedaco.length===tam?' travada':'';
+let label=pedaco.length===tam?' <span style="font-size:11px;color:#00FF00;font-weight:900">🔒 10 FECHADO</span>':' <span style="font-size:11px;color:#FFAA00">⏳ FORMANDO... '+pedaco.length+'/10</span>';
+return '<div class="linha-aba'+travada+'"><span>[</span>'+pedaco.map(n=>'<div class="bola-g '+cor(n)+'">'+n+'</div>').join('')+'<span>]</span>'+label+'</div>';
+}).join('');
 }
 function conjuntosDeSeq(seq,tam){
 let c=[];
@@ -195,7 +191,6 @@ let atualConj=seq2.slice(-resto);
 for(let it of atualConj){if(it.res===true) return true;}
 return false;
 }
-// V44 - UNICA MUDANCA: placar acerto/erro da Aba 1
 function placarAba1(grupos){
 let acertos=0;let erros=0;
 for(let idx=1;idx<grupos.length;idx++){
@@ -234,7 +229,6 @@ histEl.innerHTML='Anteriores: '+ant.map(g=>'<span>[ <b>('+g.gatilho+')</b> &gt; 
 let seq2=seqDepoisDoErroGrupos(grupos);
 let conjuntos2=[];
 for(let i=0;i<seq2.length;i+=TAM2){conjuntos2.push(seq2.slice(i,i+TAM2));}
-let seq3=seqNovaAbaDaSegunda(conjuntos2);
 let bar=document.getElementById('piscaBar');
 let grid=document.getElementById('gridMesa');
 if(grid) grid.querySelectorAll('.cell-mesa').forEach(c=>c.classList.remove('pisca-verde'));
@@ -281,18 +275,17 @@ let p=placarPorConjunto(seq2,TAM2);
 placar2.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p.fechados+'</span><span class="pc verde">✓ CONJ COM ACERTO: '+p.acertos+'</span><span class="pc vermelho">✕ CONJ 10 ERROS: '+p.erros+'</span><span class="pc">% ACERTO: '+p.pct+'%</span>';
 l2.innerHTML=linhasTravadasReverso(seq2,TAM2);
 }
-let conjuntos2=[];
-for(let i=0;i<seq2.length;i+=TAM2){conjuntos2.push(seq2.slice(i,i+TAM2));}
-let seq3=seqNovaAbaDaSegunda(conjuntos2);
+// V45 - Aba 3 = historico completo da Aba 1, de 10 em 10
 let placar3=document.getElementById('placar3');
 let l3=document.getElementById('lista3');
-if(!seq3.length){
-placar3.innerHTML='<span class="pc laranja">CONJUNTOS: 0</span><span class="pc verde2">✓ CONJ COM ACERTO: 0</span><span class="pc vermelho">✕ CONJ 3 ERROS: 0</span>';
-l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem erro na Aba 2.</div>';
+if(!histClique.length){
+placar3.innerHTML='<span class="pc laranja">TOTAL NÚMEROS: 0</span><span class="pc">GRUPOS DE 10: 0</span>';
+l3.innerHTML='<div style="color:#888;text-align:center;padding:20px">Ainda não tem número digitado.</div>';
 }else{
-let p3=placarPorConjunto(seq3,TAM3);
-placar3.innerHTML='<span class="pc laranja">CONJUNTOS FECHADOS: '+p3.fechados+'</span><span class="pc verde2">✓ CONJ COM ACERTO: '+p3.acertos+'</span><span class="pc vermelho">✕ CONJ 3 ERROS: '+p3.erros+'</span><span class="pc">% ACERTO: '+p3.pct+'%</span>';
-l3.innerHTML=linhasTravadasReverso(seq3,TAM3);
+let grupos3=Math.ceil(histClique.length/TAM3);
+let fechados3=Math.floor(histClique.length/TAM3);
+placar3.innerHTML='<span class="pc laranja">TOTAL NÚMEROS: '+histClique.length+'</span><span class="pc">GRUPOS DE 10: '+grupos3+'</span><span class="pc verde2">✅ FECHADOS: '+fechados3+'</span><span class="pc">⏳ FORMANDO: '+(grupos3-fechados3)+'</span>';
+l3.innerHTML=linhasHistoricoAba3(histClique,TAM3);
 }
 }
 function abrirAba(id){renderAbas();document.getElementById(id).classList.add('aberto');}
