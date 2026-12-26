@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>RAFIGASP2 - V36 ABA1 GATILHO X</title>
+<title>RAFIGASP2 - V37 GATILHO E NUMERO DEPOIS</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
@@ -61,7 +61,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 </head>
 <body>
 <div id="wrap"><div id="app">
-<div class="topo"><div class="titulo">V36 - ABA1 GATILHO X 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
+<div class="topo"><div class="titulo">V37 - GATILHO E NÚMERO DEPOIS 🔒</div><button class="btn-hist" onclick="abrirAba('aba1')">📋 ABA 1</button><button class="btn-erro" onclick="abrirAba('aba2')">📉 ABA 2</button><button class="btn-erro2" onclick="abrirAba('aba3')">✅ ABA 3</button><button class="btn-limpar" onclick="limparTudo()">🗑️ LIMPAR</button></div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover último</div><div id="colEsq"></div></div>
 <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
@@ -69,7 +69,7 @@ html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 <div class="pisca-bar" id="piscaBar"></div>
 <div class="faixa-gatilho"><div class="gatilho-atual" id="gatilhoAtual"></div><div class="gatilho-hist" id="gatilhoHist"></div></div>
 </div></div>
-<div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - GATILHO X + X X X X X</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
+<div id="aba1" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba1')"><div class="aba-box"><div class="aba-top"><b>📋 ABA 1 - GATILHO + NÚMERO DEPOIS DELE</b><div class="aba-fechar" onclick="fecharAba('aba1')">✕</div></div><div class="aba-lista" id="lista1"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba1')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba2" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba2')"><div class="aba-box"><div class="aba-top"><b>📉 ABA 2 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba2')">✕</div></div><div class="placar-erro" id="placar2"></div><div class="aba-lista" id="lista2"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba2')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <div id="aba3" class="abaOverlay" onclick="if(event.target===this)fecharAba('aba3')"><div class="aba-box"><div class="aba-top"><b>✅ ABA 3 - CONJUNTO DE 3 EM 3</b><div class="aba-fechar" onclick="fecharAba('aba3')">✕</div></div><div class="placar-erro" id="placar3"></div><div class="aba-lista" id="lista3"></div><div class="aba-rodape"><button class="btn-voltar" onclick="fecharAba('aba3')">⬅ VOLTAR PRA MESA</button></div></div></div>
 <script>
@@ -107,7 +107,7 @@ let grupos=[];
 for(let i=0;i<histClique.length;i+=PASSO1){grupos.push({gatilho:histClique[i],depois:histClique.slice(i+1,i+1+TAM1),completo:histClique.slice(i+1,i+1+TAM1).length===TAM1});}
 return grupos;
 }
-// V36 - UNICA MUDANCA: na Aba 1 o gatilho mostra X, nao o numero
+// V37 - Aba 1: gatilho COM numero + numero que vem depois dele
 function cardGrupo(g,idx,grupos){
 let depoisHtml='';
 for(let k=0;k<TAM1;k++){
@@ -116,7 +116,7 @@ else{depoisHtml+='<div class="bola-g x">X</div>';}
 }
 let jaAcertou=false;
 if(idx>0){for(let k=0;k<g.depois.length;k++){if(ehAcerto(g.depois[k],grupos[idx-1].depois[k])===true){jaAcertou=true;break;}}}
-return '<div class="linha-aba"><span>[</span><div class="bola-g x">X</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(TAM1-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
+return '<div class="linha-aba"><span>[</span><div class="bola-g gatilho '+cor(g.gatilho)+'">('+g.gatilho+')</div><span>→</span>'+depoisHtml+'<span>]</span><span style="font-size:11px;color:#888">'+(g.completo?'✅ Fechado':'⏳ Faltam '+(TAM1-g.depois.length))+'</span>'+(jaAcertou?'<span style="font-size:11px;color:#00FF00;font-weight:900">🔒 ACERTOU - TRAVADO</span>':'')+'</div>';
 }
 function seqDepoisDoErroGrupos(grupos){
 let seq=[];
